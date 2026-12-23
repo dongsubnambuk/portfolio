@@ -18,4 +18,4 @@ node tests/browser.cjs   # preview를 켠 상태에서 브라우저 검사 (Play
 - 원고의 글자가 바뀌면 `python scripts/subset-font.py`로 글꼴을 다시 만듭니다.
 - 배포할 폴더는 `build/client`입니다. 없는 주소에는 `404.html`을 돌려주도록 설정합니다.
 
-화면 틀은 `app/root.tsx`에 있습니다. 왼쪽 목록(`app/data/menu.ts`)은 그대로 있고 오른쪽만 바뀝니다. 프로젝트 화면은 `app/components/work-view.tsx`, 문제마다 전후가 바뀌는 화면은 `app/components/visuals.tsx`, 긴 설명 창은 `app/components/reading.tsx`입니다. 강조 구절은 `app/data/points.ts`에서 고칩니다.
+첫 화면은 `app/routes/home.tsx`, 프로젝트 화면은 `app/components/work-view.tsx`입니다. 프로젝트 순서와 내세울 문제는 `app/data/menu.ts`에서 정합니다. 고치기 전과 뒤를 바꿔 보는 화면은 `app/components/visuals.tsx`, 긴 설명 창은 `app/components/reading.tsx`입니다. 강조 구절은 `app/data/points.ts`에서 고칩니다.

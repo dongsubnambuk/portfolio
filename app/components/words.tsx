@@ -1,5 +1,5 @@
 // 강조할 구절에 포인트 색을 주고 "94%로"가 % 뒤에서 끊기지 않게 묶는다.
-const NB = /((?:약 )?\S*%\S*|두 번)/;
+const NB = /((?:약 )?\S*%\S*|두 번|두 스토어\S*)/;
 const keep = (s: string) => s.split(NB).map((w, i) => (i % 2 ? <span key={i} className="nb">{w}</span> : w));
 
 export function Words({ text, point }: { text: string; point?: string }) {

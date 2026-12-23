@@ -9,7 +9,7 @@ export function Reading({ note }: { note: Note }) {
   const project = findProject(note.project)!;
   return (
     <>
-      <button className="button" onClick={() => dialog.current!.showModal()}>고친 과정 자세히</button>
+      <button className="button" onClick={() => dialog.current!.showModal()}>시도한 과정 읽기</button>
       <dialog ref={dialog} className="sheet" aria-labelledby={`${note.slug}-read`} onClick={(e) => e.target === e.currentTarget && dialog.current!.close()}>
         <div className="paper">
           <header>

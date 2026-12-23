@@ -24,8 +24,8 @@ const Entry = ({ i }: { i: number }) => {
 
 export default function Profile() {
   return (
-    <main id="main" className="pane resume">
-      <h1 className="sr" tabIndex={-1}>이력</h1>
+    <main id="main" className="resume">
+      <h1 tabIndex={-1}>이력</h1>
       <div>
         <section><h2>경력과 개인 개발</h2><Entry i={0} /><Entry i={1} /></section>
         <section><h2>학교와 활동</h2><Entry i={4} /><Entry i={3} /><Entry i={2} /></section>

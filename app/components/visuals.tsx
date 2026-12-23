@@ -28,7 +28,7 @@ function Ranking({ fixed, run }: VisualProps) {
       <div>
         <p className="huge">{fixed ? "0.34초" : "4.18초"}</p>
         <i className="wait" key={run} style={{ animationDuration: run ? `${ms}ms` : "0s" }} aria-hidden="true" />
-        <figcaption>테스트 서버에서 잰 시간(p95)만큼 기다립니다. 이름과 기록은 예시입니다.</figcaption>
+        <figcaption>테스트 서버에서 잰 시간(p95)만큼 실제로 기다립니다. 이름과 기록은 예시입니다.</figcaption>
       </div>
       <Device shot={shot("dallimo/ranking")} width="340px" eager />
     </figure>
@@ -42,20 +42,20 @@ function Photo({ fixed }: VisualProps) {
       <div>
         <p className="huge">약 {right}%</p>
         <div className="dots" aria-hidden="true">{Array.from({ length: 100 }, (_, i) => <i key={i} data-on={i < right} style={{ transitionDelay: `${(i % 40) * 12}ms` }} />)}</div>
-        <figcaption>내부 테스트 인식률을 사진 100장으로 바꿔 그렸습니다. 옆은 실제 인식 화면입니다.</figcaption>
+        <figcaption>내부 테스트에서 잰 인식률입니다. 점 하나가 1%입니다.</figcaption>
       </div>
       <Device shot={shot("reload/yolo")} width="340px" eager />
     </figure>
   );
 }
 
-const PARTS = ["원격제어", "챗봇", "푸시 알림", "파일 저장"];
 function Store({ fixed }: VisualProps) {
   return (
-    <figure className="vis side-by">
+    <figure className="vis side-by store">
       <div>
-        <ul className="parts">{PARTS.map((p, i) => { const on = i < 2 || fixed; return <li key={p} data-on={on}>{p}<small>{on ? "됩니다" : "웹만으로는 안 됩니다"}</small></li>; })}</ul>
-        <figcaption>App Store에 공개된 팜톡톡 화면입니다.</figcaption>
+        <p><small>웹 화면을 그대로 사용</small><b>원격제어</b><b>챗봇</b></p>
+        <p data-on={fixed}><small>{fixed ? "Kotlin과 Swift로 개발" : "웹만으로는 쓸 수 없던 기능"}</small><b>푸시 알림</b><b>파일 저장</b></p>
+        <figcaption>App Store에 공개된 화면입니다.</figcaption>
       </div>
       <Device shot={shot("farmtalk/home")} width="340px" eager />
     </figure>
@@ -64,12 +64,12 @@ function Store({ fixed }: VisualProps) {
 
 function Motor({ fixed, run }: VisualProps) {
   const done = useDone(run, 1600);
-  const state = !fixed ? "1분 전에 받은 값" : done ? "방금 받은 센서값" : "새 센서값을 기다리는 중";
+  const state = !fixed ? "약 1분 전에 받은 상태" : done ? "방금 들어온 센서값" : "새 센서값을 기다리는 중";
   return (
     <figure className="vis side-by">
       <div>
         <p className="now" data-new={fixed && done}><small>화면에 보이는 상태</small>{state}</p>
-        <figcaption>상태 글은 흐름을 짧게 줄인 예시입니다. 옆은 App Store에 공개된 원격제어 화면입니다.</figcaption>
+        <figcaption>순서를 짧게 줄여 보여 줍니다. 옆은 App Store에 공개된 화면입니다.</figcaption>
       </div>
       <Device shot={shot("farmtalk/control")} width="340px" eager />
     </figure>
@@ -108,14 +108,14 @@ function flow(f: Flow) {
     );
   };
 }
-const DRAWN = "원리를 간단히 그렸습니다.";
+const DRAWN = "동작 원리를 줄여 그렸습니다.";
 
 /** 문제·원인·해결을 누르면 고치기 전과 고친 뒤로 바뀌는 화면 */
 export const visuals: Record<string, (p: VisualProps) => ReactNode> = {
   ranking: Ranking, recognition: Photo, release: Store, motor: Motor,
   calendar: count({ what: "요청", slide: "한 달 일지", value: (n) => `${n}건`, min: 1, max: 500, start: 251, calls: (n) => Math.max(1, Math.ceil(n / 50)), item: (i, n) => `본문 ${Math.min(50, n - i * 50)}건`, one: "날짜별 개수와 미리보기", note: "일지 개수를 움직여 보세요. 50건씩 받을 때의 요청 횟수를 계산합니다." }),
   speech: count({ what: "음성 요청", slide: "챗봇 답변", value: (n) => `${n}자`, min: 70, max: 700, step: 10, start: 500, calls: (n) => Math.ceil(n / 70), item: (i, n) => `${Math.min(70, n - i * 70)}자`, one: "답변 전체", note: "답변 길이를 움직여 보세요. 70자씩 자를 때의 요청 횟수를 계산합니다." }),
-  upload: count({ what: "다시 읽는 구간", unit: "개", slide: "달린 시간", value: (n) => `${n}분`, min: 10, max: 120, step: 10, start: 80, calls: (n) => n / 10, item: (i) => `${i * 10}~${i * 10 + 10}분`, one: "새로 온 구간만", note: `${DRAWN} 10분을 한 구간으로 잡았습니다.` }),
+  upload: count({ what: "확인하는 구간", unit: "개", slide: "달린 시간", value: (n) => `${n}분`, min: 10, max: 120, step: 10, start: 80, calls: (n) => n / 10, item: (i) => `${i * 10}~${i * 10 + 10}분`, one: "새로 온 구간만", note: `${DRAWN} 10분을 한 구간으로 잡았습니다.` }),
   session: count({ what: "토큰 갱신", slide: "동시에 실패한 API", value: (n) => `${n}개`, min: 2, max: 10, start: 5, calls: (n) => n, item: (i) => `API ${i + 1}이 갱신`, one: "한 번 갱신하고 결과를 함께 사용", note: `${DRAWN} 실패한 API 수를 움직여 보세요.` }),
   refresh: count({ what: "토큰 갱신", slide: "401을 받은 요청", value: (n) => `${n}개`, min: 2, max: 10, start: 4, calls: (n) => n, item: (i) => `요청 ${i + 1}이 갱신`, one: "팜톡톡이 한 번 갱신", note: `${DRAWN} 401을 받은 요청 수를 움직여 보세요.` }),
   health: count({ what: "건강 기록 읽기", slide: "겹쳐 온 알림", value: (n) => `${n}개`, min: 2, max: 10, start: 6, calls: (n) => n, item: (i) => `알림 ${i + 1}이 읽기`, one: "진행 중인 읽기를 함께 사용", note: `${DRAWN} 알림 수를 움직여 보세요.` }),

@@ -36,7 +36,7 @@ export function Remote() {
           </li>
         ))}
       </ul>
-      <p role="status">{say || "당시 버그를 간단히 재현했습니다. 장비 B의 OFF를 눌러 보세요."}</p>
+      <p role="status">{say || "당시 버그를 재현했습니다. 장비 B의 OFF를 눌러 보세요."}</p>
     </div>
   );
 }

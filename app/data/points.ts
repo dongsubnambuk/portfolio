@@ -1,0 +1,22 @@
+/** 포인트 색으로 강조할 구절. 제목에서 하나, 해결 문장에서 하나만 고른다. */
+export const points: Record<string, { title: string; fix: string }> = {
+  ranking: { title: "0.3초", fix: "최고 기록만 따로 저장" },
+  verify: { title: "달리지 않은 기록", fix: "코스의 85% 이상" },
+  live: { title: "위치를 보내지 않고도", fix: "거리와 시간, 페이스, 상태만" },
+  upload: { title: "느려지지 않습니다", fix: "새로 온 점만" },
+  watch: { title: "아이폰을 두고", fix: "워치에 파일로 먼저 저장" },
+  share: { title: "꺼져 있어도", fix: "함께 쓰는 저장 공간" },
+  session: { title: "한 번만", fix: "먼저 시작한 갱신 하나" },
+  health: { title: "한 번만", fix: "그 결과를 함께" },
+  alerts: { title: "태블릿은 울립니다", fix: "기기마다 따로 저장" },
+  motor: { title: "단정하지 않습니다", fix: "새 센서값" },
+  release: { title: "두 스토어", fix: "부족한 기능만" },
+  speech: { title: "끊어 읽지 않습니다", fix: "한 번에 요청" },
+  calendar: { title: "한 번", fix: "날짜별 개수와 미리보기만" },
+  refresh: { title: "풀리지 않게", fix: "갱신은 팜톡톡만" },
+  recognition: { title: "약 94%", fix: "YOLOv8을 재학습" },
+  pickup: { title: "직접 고르지 않아도", fix: "가까운 다섯 곳" },
+  delivery: { title: "자동으로 배포", fix: "S3와 CodeDeploy" },
+  hashtag: { title: "두 번", fix: "조합이 끝난 뒤" },
+  review: { title: "먹은 식단", fix: "리뷰 화면을 바로" },
+};

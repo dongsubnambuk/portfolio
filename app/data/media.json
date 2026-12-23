@@ -1,0 +1,154 @@
+{
+ "nutrition-menu": [
+  630,
+  1200
+ ],
+ "nutrition-notice": [
+  955,
+  1155
+ ],
+ "reload-select": [
+  960,
+  1937
+ ],
+ "reload-yolo": [
+  960,
+  884
+ ],
+ "dallimo-explore": [
+  780,
+  1691
+ ],
+ "dallimo-course": [
+  780,
+  1691
+ ],
+ "dallimo-run": [
+  780,
+  1691
+ ],
+ "dallimo-result": [
+  780,
+  1691
+ ],
+ "dallimo-ranking": [
+  780,
+  1691
+ ],
+ "dallimo-together": [
+  780,
+  1691
+ ],
+ "dallimo-room": [
+  780,
+  1691
+ ],
+ "dallimo-live": [
+  780,
+  1691
+ ],
+ "dallimo-interval": [
+  780,
+  1691
+ ],
+ "dallimo-activity": [
+  780,
+  1691
+ ],
+ "memme-timeline": [
+  960,
+  1951
+ ],
+ "memme-board": [
+  960,
+  1951
+ ],
+ "memme-convert": [
+  960,
+  1951
+ ],
+ "memme-media": [
+  960,
+  1951
+ ],
+ "memme-character": [
+  960,
+  1263
+ ],
+ "haeum-home": [
+  960,
+  1955
+ ],
+ "haeum-insights": [
+  960,
+  1955
+ ],
+ "haeum-routine": [
+  960,
+  1955
+ ],
+ "haeum-body": [
+  960,
+  1955
+ ],
+ "haeum-cheki": [
+  831,
+  924
+ ],
+ "reload-route": [
+  960,
+  2133
+ ],
+ "eventory-login": [
+  780,
+  1688
+ ],
+ "eventory-mode": [
+  780,
+  1688
+ ],
+ "eventory-date": [
+  780,
+  1688
+ ],
+ "farmtalk-home": [
+  960,
+  2086
+ ],
+ "farmtalk-env": [
+  960,
+  2086
+ ],
+ "farmtalk-control": [
+  960,
+  2086
+ ],
+ "farmtalk-alarm": [
+  960,
+  2086
+ ],
+ "farmtalk-chat": [
+  960,
+  2086
+ ],
+ "farmtalk-tablet": [
+  960,
+  1280
+ ],
+ "memme-inbox": [
+  900,
+  742
+ ],
+ "eventory-tag0": [
+  780,
+  1688
+ ],
+ "eventory-tag1": [
+  780,
+  1688
+ ],
+ "eventory-tag2": [
+  780,
+  1688
+ ]
+}

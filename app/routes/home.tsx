@@ -1,5 +1,6 @@
 import { Link } from "react-router";
 import { Handoff } from "../components/handoff";
+import { Reel } from "../components/reel";
 import { Scene, type Win } from "../components/scene";
 import { CalendarStage, MotorStage, PhotoStage, RankingStage, StoreStage } from "../components/stages-home";
 import { findProject, pageMeta, site } from "../data/site";
@@ -54,6 +55,8 @@ const SKILLS = [
   ["그 외", "YOLOv8, Flask, AWS, GitHub Actions", "새로고침 사진 인식과 배포"],
 ];
 
+const REEL = ["farmtalk", "diary", "dallimo", "reload"].map((slug) => ({ slug, name: findProject(slug)!.name }));
+
 // 영역은 섞지 않는다. 한 줄 소개, AI에게 일을 맡기는 방식, 프로젝트, 기술과 이력 순서다.
 export default function Home() {
   return (
@@ -66,10 +69,12 @@ export default function Home() {
       <Handoff />
 
       <span className="spot" id="projects" />
-      <Scene slug="farmtalk" dark from="회사 · 유비엔 AI솔루션개발팀" job="Android와 iOS 앱 단독 개발과 출시, 웹 원격제어 화면, 경보 발송 API" wins={FARMTALK} />
-      <Scene slug="diary" from="회사 · 유비엔 AI솔루션개발팀" job="화면 설계와 프론트엔드 전체" wins={DIARY} />
-      <Scene slug="dallimo" dark from="개인 · 혼자 개발" job="기획, iPhone과 Apple Watch 앱, 서버, App Store 출시" wins={DALLIMO} />
-      <Scene slug="reload" from="팀 · 앱 3명, 웹 4명" job="사진 인식 제안과 재학습, 신청 앱과 기사용 앱, 웹 배포 자동화" wins={RELOAD} />
+      <Reel items={REEL}>
+        <Scene slug="farmtalk" dark from="회사 · 유비엔 AI솔루션개발팀" job="Android와 iOS 앱 단독 개발과 출시, 웹 원격제어 화면, 경보 발송 API" wins={FARMTALK} />
+        <Scene slug="diary" from="회사 · 유비엔 AI솔루션개발팀" job="화면 설계와 프론트엔드 전체" wins={DIARY} />
+        <Scene slug="dallimo" dark from="개인 · 혼자 개발" job="기획, iPhone과 Apple Watch 앱, 서버, App Store 출시" wins={DALLIMO} />
+        <Scene slug="reload" from="팀 · 앱 3명, 웹 4명" job="사진 인식 제안과 재학습, 신청 앱과 기사용 앱, 웹 배포 자동화" wins={RELOAD} />
+      </Reel>
 
       <div className="rest">
         <section aria-labelledby="others-title">

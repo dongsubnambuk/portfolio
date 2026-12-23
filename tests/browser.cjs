@@ -48,7 +48,7 @@ const ok = (c, m) => { if (!c) fails.push(m); };
     await click(p, "장비 B OFF"); ok(await led() === "ON,OFF,ON,ON", `${tag} 누른 직후`); await p.waitForTimeout(1300); ok(await led() === "ON,ON,ON,ON", `${tag} 고치기 전 되돌아감`);
     await click(p, /^고친 뒤$/); await click(p, "장비 B OFF"); await p.waitForTimeout(1300); ok(await led() === "ON,OFF,ON,ON", `${tag} 고친 뒤 유지`); await shot(p, `${tag}-ai`); await p.evaluate(() => scrollTo(0, 0));
     const q = await open(w, h); const scene = (id) => q.locator(`[data-scene=${id}]`);
-    const jump = async (id) => { await q.evaluate((v) => document.getElementById(v).scrollIntoView(), id); await q.waitForTimeout(400); };
+    const jump = async (id) => { if (w > 1000 && id !== "projects") { await q.locator(`.rail a[href="#${id}"]`).evaluate((e) => e.click()); await q.waitForTimeout(1300); } else { await q.evaluate((v) => document.getElementById(v).scrollIntoView(), id); await q.waitForTimeout(400); } };
     for (const id of ["dallimo", "farmtalk"]) { await jump(id); ok(await q.evaluate(([v, x]) => document.elementFromPoint(x, innerHeight * 0.4)?.closest(".scene")?.dataset.scene === v, [id, w / 3]), `${tag} ${id} 이동`); }
     if (w > 1000) { await q.locator(".bug").evaluate((e) => scrollBy(0, e.getBoundingClientRect().top - 72)); await q.waitForTimeout(200); ok(await q.locator(".bug").evaluate((e) => e.getBoundingClientRect().bottom <= innerHeight), `${tag} AI 영역이 한 화면에 들어옴`); }
     // 한 프로젝트에서 한 일을 바꿔 본다
@@ -182,8 +182,17 @@ const ok = (c, m) => { if (!c) fails.push(m); };
     await p.keyboard.press("Enter"); await has(p, "현재 2위입니다.", "키보드");
     ok(await p.evaluate(() => document.activeElement.textContent) === "9분 08초 추가", "조작 후 포커스 유지");
     ok(await p.evaluate(() => getComputedStyle(document.querySelector(".board div")).transitionDuration) === "0s", "동작 줄이기");
-    await p.goto(B + "/", { waitUntil: "networkidle" }); await p.evaluate(() => document.getElementById("diary").scrollIntoView()); await p.locator("[data-scene=diary] a, [data-scene=diary] button").first().focus(); await p.keyboard.press("Shift+Tab"); await p.waitForTimeout(300);
-    ok(await p.evaluate(() => { const e = document.activeElement, r = e.getBoundingClientRect(); return e.closest(".scene")?.dataset.scene === "farmtalk" && e.contains(document.elementFromPoint(r.left + 5, r.top + r.height / 2)); }), "키보드로 덮인 장면 꺼내기");
+    // 옆으로 넘기는 장면: 키보드로 다음 장에 들어가면 그 장이 나온다
+    const q = await open(1366, 768, "/#dallimo"); await q.waitForTimeout(600);
+    const front = () => q.evaluate(() => document.elementFromPoint(innerWidth / 2, innerHeight / 2)?.closest(".scene")?.id);
+    ok(await front() === "dallimo", "주소로 장면 열기");
+    await q.locator("#dallimo .tell .more").focus(); await q.keyboard.press("Tab"); await q.waitForTimeout(400); ok(await front() === "reload" && await q.evaluate(() => document.activeElement.closest(".scene")?.id) === "reload", "키보드로 다음 장면");
+    await q.keyboard.press("Shift+Tab"); await q.waitForTimeout(400); ok(await front() === "dallimo", "키보드로 이전 장면");
+    // 휠만 굴려도 네 장이 순서대로 지나가고 이름 표시가 따라온다
+    await q.evaluate(() => { document.getElementById("projects").scrollIntoView(); }); await q.mouse.move(600, 400); const seen = [];
+    for (let i = 0; i < 45; i++) { const id = await front(); if (id && seen.at(-1) !== id) seen.push(id); await q.mouse.wheel(0, 90); await q.waitForTimeout(70); }
+    ok(seen.join() === "farmtalk,diary,dallimo,reload", `휠로 넘기기 ${seen}`); ok(await q.locator(".rest").evaluate((e) => e.getBoundingClientRect().top < innerHeight), "마지막 장 다음으로 이어짐");
+    ok(await q.locator(".rail").evaluate((e) => getComputedStyle(e).visibility) === "hidden", "구간 밖에서 이름 숨김");
   };
 
   const jobs = { html, desktop: () => demos(1366, 768, "d"), mobile: () => demos(390, 844, "m"), dpages: () => pages(1366, 768, "d"), mpages: () => pages(390, 844, "m"), keyboard, fit };

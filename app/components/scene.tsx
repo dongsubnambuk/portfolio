@@ -36,18 +36,10 @@ export function Scene({ slug, from, job, wins, dark }: { slug: string; from: str
 
   const pick = (m: Mode) => { touched.current = true; clearTimeout(timer.current); show(m); };
   const turn = (i: number) => { touched.current = true; setAt(i); play(wins[i].wait); };
-  // 다음 장면에 덮인 상태에서 키보드로 들어오면 이 장면을 다시 꺼낸다.
-  const uncover = (e: React.FocusEvent) => {
-    if (!e.target.matches(":focus-visible")) return;
-    const next = root.current!.nextElementSibling;
-    if (next && next.getBoundingClientRect().top < innerHeight * 0.7) document.getElementById(slug)?.scrollIntoView();
-  };
   const { title, before, after, note, to, Stage } = wins[at];
 
   return (
-    <>
-      <span className="spot" id={slug} />
-      <section ref={root} className="scene" data-scene={slug} data-mode={mode} data-dark={dark || undefined} aria-labelledby={`${slug}-title`} onFocus={uncover}>
+      <section ref={root} id={slug} className="scene" data-scene={slug} data-mode={mode} data-dark={dark || undefined} aria-labelledby={`${slug}-title`}>
         <header className="head">
           <div>
             <p className="who">{from}</p>
@@ -76,7 +68,6 @@ export function Scene({ slug, from, job, wins, dark }: { slug: string; from: str
         </div>
         <Stage key={at} mode={mode} run={run} />
       </section>
-    </>
   );
 }
 

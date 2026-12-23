@@ -9,7 +9,7 @@ export function Screens({ shots, note }: { shots: Shot[]; note?: string }) {
   const move = (d: number) => setCurrent(shots[(index + d + shots.length) % shots.length]);
 
   return (
-    <section className="zone gallery" aria-labelledby="screens-title">
+    <section className="gallery" aria-labelledby="screens-title">
       <header><h2 id="screens-title">실제 앱 화면</h2>{note && <p className="sample">{note}</p>}</header>
       <ul className="screens" data-n={shots.length}>
         {shots.map((s) => (

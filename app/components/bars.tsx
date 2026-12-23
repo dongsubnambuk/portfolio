@@ -3,7 +3,7 @@ import type { Benchmark } from "../data/site";
 export function Bars({ data }: { data: Benchmark }) {
   const max = Math.max(...data.rows.map((r) => r.before));
   return (
-    <figure className="bars" data-reveal>
+    <figure className="bars">
       <figcaption><strong>{data.caption}</strong>테스트 서버에서 실제로 잰 값입니다. 짧을수록 빠릅니다.</figcaption>
       <div className="rows">
         {data.rows.map((r) => (

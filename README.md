@@ -1,6 +1,6 @@
 # 서동섭 개발자 사이트
 
-React, TypeScript, React Router로 만든 정적 사이트입니다. 주소 30개를 빌드할 때 HTML로 만듭니다.
+React, TypeScript, React Router로 만든 정적 사이트입니다. 주소를 빌드할 때 HTML로 만듭니다.
 
 ```bash
 npm install
@@ -18,4 +18,4 @@ node tests/browser.cjs   # preview를 켠 상태에서 브라우저 검사 (Play
 - 원고의 글자가 바뀌면 `python scripts/subset-font.py`로 글꼴을 다시 만듭니다.
 - 배포할 폴더는 `build/client`입니다. 없는 주소에는 `404.html`을 돌려주도록 설정합니다.
 
-메인 구성은 `app/routes/home.tsx`에 있습니다. 한 줄 소개, AI에게 일을 맡기는 방식(`app/components/handoff.tsx`), 프로젝트, 기술과 이력 순서입니다. 프로젝트 한 화면의 틀은 `app/components/scene.tsx`, 옆 화면은 `app/components/stages-home.tsx`입니다. 강조 구절은 `app/data/points.ts`에서 고칩니다.
+화면 틀은 `app/root.tsx`에 있습니다. 왼쪽 목록(`app/data/menu.ts`)은 그대로 있고 오른쪽만 바뀝니다. 프로젝트 화면은 `app/components/work-view.tsx`, 문제마다 전후가 바뀌는 화면은 `app/components/visuals.tsx`, 긴 설명 창은 `app/components/reading.tsx`입니다. 강조 구절은 `app/data/points.ts`에서 고칩니다.

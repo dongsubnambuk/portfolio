@@ -1,54 +1,41 @@
 import { Link } from "react-router";
 import { findProject, pageMeta, site } from "../data/site";
 
-export const meta = () => pageMeta("이력", "유비엔 개발 업무와 개인 앱 출시, 수상과 논문, 활동과 자격을 정리했습니다.");
+export const meta = () => pageMeta("이력", "유비엔 개발 업무와 개인 앱 출시, 기술, 수상과 논문, 활동과 자격을 정리했습니다.");
 
 const related: Record<number, string[]> = { 0: ["farmtalk", "diary"], 1: ["dallimo"] };
-// 채용하는 사람이 먼저 찾는 순서. 숫자는 site.profile의 위치다.
-const AREAS = [
-  { id: "work", title: "경력과 개인 개발", rows: [0, 1] },
-  { id: "school", title: "학교와 활동", rows: [4, 3, 2] },
+const SKILLS = [
+  ["웹", "React, TypeScript, Next.js", "팜톡톡, AI 영농일지, 맴매 소개 사이트"],
+  ["앱", "React Native, Expo, Swift, Kotlin", "팜톡톡, 달리모, 맴매, 하음"],
+  ["서버", "Spring Boot, MySQL, Redis", "팜톡톡 API, 달리모 서버"],
+  ["그 외", "YOLOv8, Flask, AWS, GitHub Actions", "새로고침 사진 인식과 배포"],
 ];
+
+const Entry = ({ i }: { i: number }) => {
+  const [title, body] = site.profile[i];
+  return (
+    <div className="entry">
+      <h3>{title}</h3>
+      <p>{body}</p>
+      {related[i] && <p className="links">{related[i].map((s) => <Link key={s} className="more" to={`/work/${s}`} viewTransition>{findProject(s)!.name}</Link>)}</p>}
+    </div>
+  );
+};
 
 export default function Profile() {
   return (
-    <main id="main" className="areas resume">
-      <header className="open short">
-        <h1 tabIndex={-1}><span>이력</span></h1>
-        <p className="what">유비엔에서 스마트팜 웹과 앱, 서버를 만들고 있습니다.</p>
-      </header>
-      {AREAS.map((a) => (
-        <section key={a.id} className="zone duty" aria-labelledby={a.id}>
-          <h2 id={a.id}>{a.title}</h2>
-          <div className="entries">
-            {a.rows.map((i) => { const [title, body] = site.profile[i]; return (
-              <div key={title}>
-                <h3>{title}</h3>
-                <p>{body}</p>
-                {related[i] && <p className="links">{related[i].map((slug) => <Link key={slug} className="more" to={`/work/${slug}`} viewTransition>{findProject(slug)!.name} 보기</Link>)}</p>}
-              </div>
-            ); })}
-          </div>
-        </section>
-      ))}
-      <section className="zone duty" aria-labelledby="license">
-        <h2 id="license">자격</h2>
-        <ul className="license">{site.profile[5][1].split(" · ").map((x) => <li key={x}>{x}</li>)}</ul>
-      </section>
-      <section className="zone duty" aria-labelledby="awards">
-        <h2 id="awards">수상</h2>
-        <ul className="records">
-          {site.awards.map(([year, name, prize]) => <li key={year + name}><span>{year}</span><p>{name}</p><strong>{prize}</strong></li>)}
-        </ul>
-      </section>
-      <section className="zone duty" aria-labelledby="papers">
-        <h2 id="papers">논문</h2>
-        <ul className="records">
-          {site.papers.map(([year, name, href]) => (
-            <li key={href}><span>{year}</span><p>{name}</p><a className="more" href={href} target="_blank" rel="noreferrer">DBpia에서 보기<span className="sr"> 새 창</span></a></li>
-          ))}
-        </ul>
-      </section>
+    <main id="main" className="pane resume">
+      <h1 className="sr" tabIndex={-1}>이력</h1>
+      <div>
+        <section><h2>경력과 개인 개발</h2><Entry i={0} /><Entry i={1} /></section>
+        <section><h2>학교와 활동</h2><Entry i={4} /><Entry i={3} /><Entry i={2} /></section>
+      </div>
+      <div>
+        <section><h2>기술과 쓴 곳</h2><dl className="skills">{SKILLS.map(([k, v, w]) => <div key={k}><dt>{k}</dt><dd><b>{v}</b><span>{w}</span></dd></div>)}</dl></section>
+        <section><h2>수상</h2><ul className="records">{site.awards.map(([year, name, prize]) => <li key={year + name}><span>{year}</span><p>{name}</p><b>{prize}</b></li>)}</ul></section>
+        <section><h2>논문</h2><ul className="records">{site.papers.map(([year, name, href]) => <li key={href}><span>{year}</span><p>{name}</p><a className="more" href={href} target="_blank" rel="noreferrer">DBpia<span className="sr"> 새 창</span></a></li>)}</ul></section>
+        <section><h2>자격</h2><p>{site.profile[5][1].split(" · ").join(", ")}</p></section>
+      </div>
     </main>
   );
 }

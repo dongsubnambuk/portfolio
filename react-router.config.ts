@@ -1,13 +1,7 @@
 import type { Config } from "@react-router/dev/config";
-import site from "./app/data/site-data.json" with { type: "json" };
+import { MENU, viewsOf } from "./app/data/menu";
 
 export default {
   ssr: false,
-  prerender: [
-    "/",
-    "/notes",
-    "/profile",
-    ...site.projects.map((p) => `/work/${p.slug}`),
-    ...site.notes.map((n) => `/notes/${n.slug}`),
-  ],
+  prerender: ["/", "/ai", "/profile", ...MENU.flatMap((m) => [`/work/${m.slug}`, ...viewsOf(m.slug).map((v) => `/work/${m.slug}/${v.id}`)])],
 } satisfies Config;

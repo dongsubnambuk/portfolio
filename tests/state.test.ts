@@ -52,6 +52,6 @@ describe("동작 예시", () => {
 });
 
 it("모든 노트가 실제 프로젝트와 이어진다", () => {
-  expect([site.projects.length, site.notes.length]).toEqual([8, 19]);
+  expect([site.projects.length, site.notes.length]).toEqual([8, 20]);
   for (const n of site.notes) expect(site.projects.some((p) => p.slug === n.project)).toBe(true);
 });

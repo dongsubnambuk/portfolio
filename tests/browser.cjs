@@ -42,11 +42,15 @@ const ok = (c, m) => { if (!c) fails.push(m); };
     await p.waitForTimeout(400);
     // 첫 화면에는 한 줄 소개만 있고 사진은 없다. AI 사용 방식은 따로 떨어진 영역이다
     ok(await p.locator(".open").evaluate((e) => !e.querySelector("img,a,button") && e.querySelector("h1").getBoundingClientRect().bottom <= innerHeight && [...e.querySelectorAll("h1 span")].every((s) => s.getBoundingClientRect().right <= innerWidth)), `${tag} 한 줄 소개`);
-    ok(await p.locator(".handoff").getAttribute("data-seen") === "false", `${tag} AI 영역 대기`); await p.locator(".handoff ol").evaluate((e) => e.scrollIntoView()); await p.waitForTimeout(1500); ok(await p.locator(".handoff .by-me").evaluateAll((a) => a.length === 3 && a.every((e) => /^(none|inset\(0px)/.test(getComputedStyle(e).clipPath) && !/100%/.test(getComputedStyle(e).clipPath))), `${tag} AI 영역 채움`); await shot(p, `${tag}-ai`); await p.evaluate(() => scrollTo(0, 0));
+    ok(await p.locator(".handoff").getAttribute("data-seen") === "false", `${tag} AI 영역 대기`); await p.locator(".handoff ol").evaluate((e) => e.scrollIntoView()); await p.waitForTimeout(1500); await p.waitForTimeout(400); ok(await p.locator(".turns li").evaluateAll((a) => a.length === 4 && a.every((e) => getComputedStyle(e).opacity === "1")), `${tag} AI 영역 채움`);
+    // 버그 재현: 고치기 전에는 B가 되돌아가고 고친 뒤에는 B만 꺼진다
+    const led = () => p.locator(".remote li").evaluateAll((a) => a.map((e) => e.querySelector("[aria-pressed=true]").innerText).join());
+    await click(p, "장비 B OFF"); ok(await led() === "ON,OFF,ON,ON", `${tag} 누른 직후`); await p.waitForTimeout(1300); ok(await led() === "ON,ON,ON,ON", `${tag} 고치기 전 되돌아감`);
+    await click(p, /^고친 뒤$/); await click(p, "장비 B OFF"); await p.waitForTimeout(1300); ok(await led() === "ON,OFF,ON,ON", `${tag} 고친 뒤 유지`); await shot(p, `${tag}-ai`); await p.evaluate(() => scrollTo(0, 0));
     const q = await open(w, h); const scene = (id) => q.locator(`[data-scene=${id}]`);
     const jump = async (id) => { await q.evaluate((v) => document.getElementById(v).scrollIntoView(), id); await q.waitForTimeout(400); };
     for (const [n, id] of [["달리모", "dallimo"], ["팜톡톡", "farmtalk"]]) { await jump("projects"); await q.locator(".list").getByRole("link", { name: n }).click(); await q.waitForTimeout(500); ok(await q.evaluate(([v, x]) => document.elementFromPoint(x, innerHeight * 0.4)?.closest(".scene")?.dataset.scene === v, [id, w / 3]), `${tag} ${id} 이동`); }
-    if (w > 1000) { await q.locator(".handoff").evaluate((e) => scrollBy(0, e.getBoundingClientRect().top - 64)); await q.waitForTimeout(200); ok(await q.locator(".handoff ol").evaluate((e) => e.getBoundingClientRect().bottom <= innerHeight), `${tag} AI 영역이 한 화면에 들어옴`); }
+    if (w > 1000) { await q.locator(".bug").evaluate((e) => scrollBy(0, e.getBoundingClientRect().top - 72)); await q.waitForTimeout(200); ok(await q.locator(".bug").evaluate((e) => e.getBoundingClientRect().bottom <= innerHeight), `${tag} AI 영역이 한 화면에 들어옴`); }
     // 한 프로젝트에서 한 일을 바꿔 본다
     await scene("farmtalk").getByRole("button", { name: "모터 상태" }).click(); ok(await scene("farmtalk").locator("h3").innerText().then((x) => /새 센서값으로/.test(x)), `${tag} 한 일 바꾸기`); ok(await scene("farmtalk").locator(".more").getAttribute("href") === "/notes/motor", `${tag} 과정 링크`);
     // 전후 설명이 버튼이고 옆 화면이 실제 시간만큼 기다린다

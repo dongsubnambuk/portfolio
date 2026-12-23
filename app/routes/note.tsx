@@ -2,6 +2,7 @@ import { Link } from "react-router";
 import type { Route } from "./+types/note";
 import { Bars } from "../components/bars";
 import { Case, Words } from "../components/case";
+import { Remote } from "../components/handoff";
 import { NotFound } from "../components/not-found";
 import { Race } from "../components/race";
 import { Proof, Setup } from "../components/ranking-proof";
@@ -36,6 +37,7 @@ export default function NotePage({ params }: Route.ComponentProps) {
       {note.slug === "ranking" && <section className="zone speed" aria-label="고치기 전과 고친 뒤 비교"><Race key="race" /></section>}
       <div className="zone read">
         <article>
+          {note.slug === "toggle" && <Remote />}
           {note.chapters.map((c, i) => (
             <section key={c.title}>
               <h2>{c.title}</h2>
@@ -43,7 +45,20 @@ export default function NotePage({ params }: Route.ComponentProps) {
               {note.slug === "ranking" && <div className="proof">{i === 0 ? <Setup /> : <Proof />}</div>}
             </section>
           ))}
+          {note.ways && (
+            <section className="ways">
+              <h2>{note.ways.length === 2 ? "두" : "세"} 가지 방법을 비교했습니다</h2>
+              <ul>{note.ways.map((w) => <li key={w.name} data-pick={!!w.pick}><small>{w.pick ? "고른 방법" : "쓰지 않은 방법"}</small><h3>{w.name}</h3><p>{w.why}</p></li>)}</ul>
+            </section>
+          )}
+          {note.checked && (
+            <section className="checked">
+              <h2>이렇게 확인했습니다</h2>
+              <ul>{note.checked.map((x) => <li key={x}>{x}</li>)}</ul>
+            </section>
+          )}
           {note.slug === "ranking" && project.benchmark && <Bars data={project.benchmark} />}
+          {note.left && <section className="left"><h2>아직 남은 점</h2><p>{note.left}</p></section>}
         </article>
         <aside>
           {note.result && <p className="result"><b>결과</b>{note.result}</p>}

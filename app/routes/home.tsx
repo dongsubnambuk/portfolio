@@ -67,7 +67,7 @@ export default function Home() {
     <main id="main" className="home">
       <header className="open">
         <p>유비엔 웹·앱 개발자 서동섭</p>
-        <h1 tabIndex={-1}><span>웹부터 <mark>앱 출시까지</mark></span> <span className="find">원인은 AI와 찾고</span> <span className="decide"><mark>결정은 제가</mark> 합니다</span></h1>
+        <h1 tabIndex={-1}><span>웹부터 <mark>앱 출시까지</mark> 만듭니다</span> <span><b className="find">원인은 AI와 찾고</b> <b className="decide"><mark>결정은 제가</mark> 합니다</b></span></h1>
       </header>
 
       <Handoff />

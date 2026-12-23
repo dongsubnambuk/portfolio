@@ -31,6 +31,12 @@ export type Note = {
   story: [string, string, string];
   result?: string;
   chapters: { title: string; body: string[] }[];
+  /** 비교한 방법과 고르거나 뺀 이유. 실제로 비교한 기록이 있을 때만 넣는다. */
+  ways?: { name: string; why: string; pick?: boolean }[];
+  /** 고친 뒤 확인한 것 */
+  checked?: string[];
+  /** 아직 남은 점 */
+  left?: string;
 };
 
 export const site = raw as unknown as {

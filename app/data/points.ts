@@ -10,6 +10,7 @@ export const points: Record<string, { title: string; fix: string }> = {
   health: { title: "한 번만", fix: "그 결과를 함께" },
   alerts: { title: "태블릿은 울립니다", fix: "기기마다 따로 저장" },
   motor: { title: "단정하지 않습니다", fix: "새 센서값" },
+  toggle: { title: "ON으로 돌아가던", fix: "상태는 장비마다 따로" },
   release: { title: "두 스토어", fix: "부족한 기능만" },
   speech: { title: "끊어 읽지 않습니다", fix: "한 번에 요청" },
   calendar: { title: "한 번", fix: "날짜별 개수와 미리보기만" },

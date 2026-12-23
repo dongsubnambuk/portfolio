@@ -5,7 +5,7 @@ import { Phone } from "./phone";
 
 const base = (file: string) => file.replace("/", "-").replace(/\.\w+$/, "");
 
-export function Picture({ shot, width: shown, eager, alt = shot.alt, className }: { shot: Shot; width: string; eager?: boolean; alt?: string; className?: string }) {
+export function Picture({ shot, width: shown, eager, priority, alt = shot.alt, className }: { shot: Shot; width: string; eager?: boolean; priority?: boolean; alt?: string; className?: string }) {
   const name = base(shot.file);
   const [width, height] = sizes[name as keyof typeof sizes];
   return (
@@ -18,6 +18,7 @@ export function Picture({ shot, width: shown, eager, alt = shot.alt, className }
       height={height}
       alt={alt}
       loading={eager ? "eager" : "lazy"}
+      fetchPriority={priority ? "high" : undefined}
       decoding="async"
     />
   );

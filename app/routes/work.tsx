@@ -1,23 +1,29 @@
 import type { Route } from "./+types/work";
+import { CaseView } from "../components/case-view";
 import { NotFound } from "../components/not-found";
 import { WorkView } from "../components/work-view";
-import { casesOf } from "../data/menu";
+import { legacyTryProjects } from "../data/menu";
 import { findNote, findProject, pageMeta } from "../data/site";
 
 const find = ({ slug, view }: { slug: string; view?: string }) => {
   const project = findProject(slug);
-  return project && (!view || casesOf(slug).some((v) => v.id === view)) ? project : undefined;
+  if (!project) return;
+  const note = findNote(view);
+  if (view && note?.project !== slug && !(view === "try" && legacyTryProjects.includes(slug))) return;
+  return { project, note };
 };
 
 export function meta({ params }: Route.MetaArgs) {
-  const p = find(params);
-  if (!p) return pageMeta("없는 페이지", "주소를 다시 확인해 주세요.");
-  const n = findNote(params.view);
-  if (n) return pageMeta(n.title, n.story[0]);
-  const v = casesOf(p.slug).find((x) => x.id === params.view);
-  return pageMeta(v ? v.title : p.name, p.service);
+  const match = find(params);
+  if (!match) return pageMeta("없는 페이지", "주소를 다시 확인해 주세요.");
+  const { project, note } = match;
+  if (!note) return pageMeta(project.name, project.description);
+  return pageMeta(note.title, "summary" in note ? note.summary.problem : note.story[0]);
 }
 
 export default function Work({ params }: Route.ComponentProps) {
-  return find(params) ? <WorkView key={params.slug} slug={params.slug} view={params.view} /> : <NotFound />;
+  const match = find(params);
+  if (!match) return <NotFound />;
+  const { project, note } = match;
+  return note ? <CaseView project={project} note={note} /> : <WorkView key={project.slug} slug={project.slug} />;
 }

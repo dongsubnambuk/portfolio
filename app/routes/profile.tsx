@@ -5,9 +5,9 @@ export const meta = () => pageMeta("이력", "유비엔 개발 업무와 개인 
 
 const related: Record<number, string[]> = { 0: ["farmtalk", "diary"], 1: ["dallimo"] };
 const SKILLS = [
-  ["웹", "React, TypeScript, Next.js", "팜톡톡, AI 영농일지, 맴매 소개 사이트"],
-  ["앱", "React Native, Expo, Swift, Kotlin", "팜톡톡, 달리모, 맴매, 하음"],
-  ["서버", "Spring Boot, MySQL, Redis", "팜톡톡 API, 달리모 서버"],
+  ["웹", "React, TypeScript, Next.js", "이벤토리, 맴매 소개 사이트"],
+  ["앱", "React Native, Expo, Swift, Kotlin", "달리모, 맴매, 하음"],
+  ["서버", "Spring Boot, MySQL, Redis", "달리모 서버"],
   ["그 외", "YOLOv8, Flask, AWS, GitHub Actions", "새로고침 사진 인식과 배포"],
 ];
 
@@ -24,8 +24,12 @@ const Entry = ({ i }: { i: number }) => {
 
 export default function Profile() {
   return (
-    <main id="main" className="resume">
-      <h1 tabIndex={-1}>이력</h1>
+    <main id="main" className="resume page-width">
+      <header className="page-heading">
+        <h1 tabIndex={-1}>이력</h1>
+        <p>서동섭 · 웹·앱 개발자</p>
+        <img className="profile-cover" src="/art/profile.webp" width="623" height="412" alt="" />
+      </header>
       <div>
         <section><h2>경력과 개인 개발</h2><Entry i={0} /><Entry i={1} /></section>
         <section><h2>학교와 활동</h2><Entry i={4} /><Entry i={3} /><Entry i={2} /></section>

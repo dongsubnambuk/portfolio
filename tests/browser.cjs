@@ -19,76 +19,105 @@ const ok = (c, m) => { if (!c) fails.push(m); };
   };
   const has = async (p, t, m) => { try { await p.getByText(t).first().waitFor({ timeout: 2500 }); } catch { fails.push(`${m}: '${t}' 없음`); } };
   const click = (p, n) => p.getByRole("button", { name: n }).first().click();
-  const shot = (p, n, fullPage = false) => OUT && p.screenshot({ path: `${OUT}/${n}.png`, fullPage });
+  const shot = (p, n, fullPage = false) => OUT && p.screenshot({ path: `${OUT}/${n}.png`, fullPage, animations: "disabled" });
+  const greeting = site.name;
+  const intro = site.intro;
+  const simulation = ".calls-art,.show,.lab,.remote,.ver,input[type=range]";
 
-  const PATHS = ["/", "/ai", "/profile", ...site.notes.map((n) => `/work/${n.project}/${n.slug}`), ...["dallimo", "haeum", "reload"].map((x) => `/work/${x}/try`)];
+  const PATHS = ["/", "/work", "/ai", "/profile", ...site.projects.map((p) => `/work/${p.slug}`), ...site.notes.map((n) => `/work/${n.project}/${n.slug}`)];
 
   // JS 없이도 본문과 제목이 들어 있는가
   const html = async () => {
     const titles = new Set();
     for (const [path, h1, text] of [
-      ...site.projects.map((p) => [`/work/${p.slug}`, p.name, p.description]),
-      ...site.notes.flatMap((n) => [n.story[2], n.chapters.at(-1).body.at(-1), ...(n.checked ?? []), ...(n.left ? [n.left] : []), ...(n.ways ?? []).map((w) => w.why)].map((t) => [`/work/${n.project}/${n.slug}`, n.title.split(" ")[0], t])),
-      ["/", "스토어 출시까지", "AI가 고친 코드를"], ...site.projects.map((p) => ["/", p.name, p.name]), ["/ai", "직접 확인합니다", "DB에서 장비 번호를 직접 조회했습니다"], ["/ai", "직접 확인합니다", "이미 있는 코드를 쓰게 합니다"], ["/profile", "이력", site.profile[0][1]],
+      ...site.projects.map((p) => [`/work/${p.slug}`, p.name, p.scope]),
+      ...site.notes.flatMap((n) => {
+        const copy = n.summary ? Object.values(n.summary) : [n.story[2], n.chapters.at(-1).body.at(-1), ...(n.checked ?? []), ...(n.left ? [n.left] : []), ...(n.ways ?? []).map((w) => w.why)];
+        return copy.map((t) => [`/work/${n.project}/${n.slug}`, n.title.split(" ")[0], t]);
+      }),
+      ["/", greeting, intro], ...site.projects.map((p) => ["/work", p.name, p.scope]), ["/ai", "직접 확인합니다", "수정안의 전제를 직접 확인했습니다"], ["/profile", "이력", site.profile[0][1]],
     ]) {
       const r = await fetch(B + path); const raw = await r.text(); const t = raw + raw.replace(/<!-- -->|<\/?(?:mark|span)[^>]*>/g, "");
       ok(r.status === 200 && t.includes(h1) && t.includes(text) && t.includes('lang="ko"'), `${path} 정적 본문 ${text.slice(0, 20)}`);
     }
     for (const u of PATHS) titles.add((await (await fetch(B + u)).text()).match(/<title>(.*?)<\/title>/)?.[1]);
     ok(titles.size === PATHS.length, `고유 제목 ${titles.size}/${PATHS.length}`);
+    for (const slug of ["dallimo", "haeum", "reload"]) {
+      const path = `/work/${slug}/try`;
+      const r = await fetch(B + path);
+      const text = await r.text();
+      ok(r.status === 200 && text.includes(site.projects.find((p) => p.slug === slug).description) && !text.includes(`href="${path}"`), `${path} 프로젝트 소개 표시`);
+    }
     ok((await fetch(B + "/work/none")).status === 404, "404 상태");
+    for (const name of ["alarm", "chat", "control", "env", "home", "tablet"]) {
+      for (const size of [480, 960]) {
+        ok((await fetch(`${B}/media/farmtalk-${name}-${size}.webp`)).status === 404, "회사 캡처 원본 비공개");
+      }
+    }
   };
 
   // 첫 화면에서 프로젝트로 들어가 문제를 펼치고 다른 프로젝트로 건너간다
   const walk = async (w, h, tag) => {
-    const p = await open(w, h); const wide = w > 1000;
-    ok(await p.locator(".hero").evaluate((e) => !e.querySelector("img") && e.querySelector("p").getBoundingClientRect().bottom <= innerHeight), `${tag} 한 줄 소개`);
-    ok(await p.locator(".tile").count() === 8, `${tag} 프로젝트 8개`); await shot(p, `${tag}-home`);
-    await click(p.locator(".ai-band"), "장비 B OFF"); await p.waitForTimeout(1300); ok(await p.locator(".ai-band li").nth(1).locator("[aria-pressed=true]").innerText() === "ON", `${tag} 첫 화면 버그 재현`);
-    await p.locator(".tile[data-p=farmtalk]").click(); await p.waitForURL("**/work/farmtalk");
+    const p = await open(w, h);
+    ok(await p.getByRole("heading", { level: 1, name: /개발자 서동섭입니다/ }).isVisible(), `${tag} 인사말`);
+    ok(await p.locator(".hero-copy").textContent() === intro, `${tag} 개발 방식 소개`);
+    ok(await p.locator(".hero-copy").evaluate((e) => e.getBoundingClientRect().bottom <= innerHeight), `${tag} 첫 화면에서 소개 전체 확인`);
+    ok(await p.locator(".showcase .project-card").count() === 8, tag + " 홈 프로젝트");
+    await shot(p, tag + "-home");
+    await click(p, "스탠드 끄기");
+    await p.locator("html[data-theme=night]").waitFor();
+    await click(p, "밝은 테마");
+    await click(p, "고양이 쓰다듬기");
+    await p.locator(".cat svg").waitFor();
+    await click(p, "모니터에서 검색 열기");
+    const search = p.getByRole("searchbox");
+    await search.fill("GPS");
+    await has(p.locator("dialog[open]"), "실제로 달린 기록", tag);
+    await p.keyboard.press("Escape");
+    await click(p, "다음 프로젝트");
+    await p.getByRole("button", { name: "이전 프로젝트" }).click();
+    await p.getByRole("link", { name: "전체 보기" }).click(); await p.waitForURL("**/work");
+    const filters = p.getByRole("navigation", { name: "프로젝트 구분" });
+    for (const [label,count] of [["회사",2],["개인",1],["팀",5],["전체",8]]) {
+      await filters.getByRole("link",{ name: new RegExp(label) }).click();
+      await p.waitForFunction(n => document.querySelectorAll(".project-list .project-card").length === n, count);
+    }
+    await p.getByRole("link", { name:"목록 보기" }).click();
+    await p.locator('[data-layout="list"]').waitFor();
+    await p.getByRole("link", { name:"그림 보기" }).click();
+    await p.locator('[data-layout="grid"]').waitFor();
+    await shot(p, `${tag}-projects`);
+    await p.locator('.project-card[href="/work/farmtalk"]').click(); await p.waitForURL("**/work/farmtalk");
     ok(await p.waitForFunction(() => document.activeElement?.tagName === "H1" && document.activeElement.textContent === "팜톡톡", null, { timeout: 2500 }).then(() => true, () => false), `${tag} 제목 포커스`);
-    ok(await p.locator(".cases>li").count() === 5 && await p.locator(".cases h2").evaluateAll((a) => a.every((e) => e.innerText.length > 8)), `${tag} 푼 문제가 모두 제목으로 보임`);
-    // 고치기 전부터 보여 주고 고친 뒤에서 멈춘다
-    const show = p.locator(".show"); const turn = (n) => p.locator(".show .ver button").nth(n).click();
-    ok(await show.getAttribute("data-fixed") === "false", `${tag} 고치기 전부터 시작`); await p.waitForTimeout(2800); ok(await show.getAttribute("data-fixed") === "true", `${tag} 고친 뒤에서 멈춤`);
-    await turn(0); await has(p, "웹만으로는 쓸 수 없던 기능", tag); await turn(1); await has(p, "Kotlin과 Swift로 개발", tag);
-    const pick = async (n) => { await p.locator(".cases h2 a").filter({ hasText: n }).click(); await p.waitForTimeout(200); };
-    const seen = () => p.locator(".cases>[data-open=true]>h2").evaluate((e) => { const r = e.getBoundingClientRect(); return r.top >= 50 && r.top < innerHeight - 40; });
-    await pick("다시 켜진 것처럼"); ok(/다시 켜진 것처럼/.test(await p.evaluate(() => document.activeElement?.textContent)) && await seen(), `${tag} 누른 제목에 머묾`);
-    const led = () => p.locator(".remote li").evaluateAll((a) => a.map((e) => e.querySelector("[aria-pressed=true]").innerText).join());
-    await click(p, "장비 B OFF"); ok(await led() === "ON,OFF,ON,ON", `${tag} 누른 직후`); await p.waitForTimeout(1300); ok(await led() === "ON,ON,ON,ON", `${tag} 고치기 전 되돌아감`);
-    await click(p, /^고친 뒤$/); await click(p, "장비 B OFF"); await p.waitForTimeout(1300); ok(await led() === "ON,OFF,ON,ON", `${tag} 고친 뒤 유지`);
-    await pick("끊지 않고"); ok(await seen(), `${tag} 접힌 뒤에도 제목이 보임`); await turn(0); await p.getByRole("slider").fill("700"); await has(p, "음성 요청 10번", tag); await turn(1); await has(p, "음성 요청 1번", tag);
-    await click(p, "시도한 과정 읽기"); ok(await p.locator(".sheet[open] .paper").isVisible(), `${tag} 과정 열기`); await p.waitForTimeout(450); await shot(p, `${tag}-sheet`); await p.keyboard.press("Escape"); ok(await p.locator(".sheet[open]").count() === 0 && await p.evaluate(() => document.activeElement?.textContent) === "시도한 과정 읽기", `${tag} 과정 닫기`);
-    await p.goBack(); await p.waitForURL("**/toggle"); ok(await p.locator(".remote").waitFor({ timeout: 2500 }).then(() => true, () => false), `${tag} 뒤로 가기`);
-    await p.locator(".next").click(); await p.waitForURL("**/work/dallimo"); await p.waitForTimeout(600); await turn(0); await p.waitForTimeout(1500); ok(await p.locator(".vis").getAttribute("data-done") === "false", `${tag} 4.18초 기다림`); await p.waitForTimeout(3000); ok(await p.locator(".vis").getAttribute("data-done") === "true", `${tag} 4.18초 끝`);
-    await pick("실제로 달린"); await turn(0); ok(/순위/.test(await p.locator(".stage figcaption").innerText()), `${tag} 고치기 전 화면`);
-    await p.locator(".next").click(); await p.waitForURL("**/diary"); await p.waitForTimeout(600); await turn(0); await p.getByRole("slider").fill("401"); await has(p, "요청 9번", tag); await turn(1); await has(p, "요청 1번", tag);
-    await p.locator(".top nav a").nth(1).click(); await p.waitForURL("**/ai"); await click(p, /DB에서 장비 번호/); await has(p, "네 장비의 번호가 모두 달랐습니다.", tag); await shot(p, `${tag}-ai`, true);
-    await p.getByRole("link", { name: "달리모 순위 보기" }).click(); await p.waitForURL("**/dallimo/ranking");
-    await p.locator(".top nav a").nth(0).click(); await p.waitForURL("**/#work"); await p.waitForTimeout(700); ok(await p.locator("#work").evaluate((e) => Math.abs(e.getBoundingClientRect().top) < 120), `${tag} 프로젝트 메뉴`);
-    await p.locator(".top nav a").nth(2).click(); await p.waitForURL("**/profile"); await has(p, "정보처리기사", tag); await shot(p, `${tag}-profile`, true);
+    const caseTitles = p.locator(".cases h3");
+    ok(await caseTitles.count() === 5 && await caseTitles.evaluateAll((a) => a.every((e) => e.innerText.length > 8)), `${tag} 푼 문제가 모두 제목으로 보임`);
+    ok(await p.locator(".contribution-grid li").count() === 3 && await p.locator(".gallery,.sheet").count() === 0, `${tag} 회사 프로젝트 기여 범위와 공개 요약`);
+    await shot(p, `${tag}-company`);
+    await p.getByRole("link", { name: /상태가 잘못 표시되는/ }).click(); await p.waitForURL("**/toggle");
+    await p.getByRole("heading", { level: 1, name: /상태가 잘못 표시되는/ }).waitFor();
+    await p.getByRole("link", { name: /음성 안내가 끊기던/ }).click(); await p.waitForURL("**/speech");
+    await p.goBack(); await p.waitForURL("**/toggle");
+    await p.getByRole("link", { name: "AI와 함께 고친 과정 보기" }).click(); await p.waitForURL("**/ai"); await click(p, /수정안의 전제/); await has(p, "수정안이 가정한 동작과 실제 동작 사이에 차이가 있었습니다.", tag); await shot(p, `${tag}-ai`, true);
+    ok(await p.getByRole("link", { name: "달리모 순위 보기" }).getAttribute("href") === "/work/dallimo/ranking", `${tag} 관련 사례 링크`);
+    await p.getByRole("link", { name: "팜톡톡 개발 사례" }).click(); await p.waitForURL("**/farmtalk/toggle");
+    await p.getByRole("link", { name: "팜톡톡 개발 사례" }).click(); await p.waitForURL("**/farmtalk#cases");
+    await p.locator(".next").click(); await p.waitForURL("**/diary");
+    ok(await p.locator(simulation).count() === 0, `${tag} 영농일지 슬라이더와 전후 전환 없음`);
+    await p.getByRole("link", { name: /일지 달력의 조회 흐름/ }).click(); await p.waitForURL("**/diary/calendar");
+    await has(p.locator(".why"), /달력에 필요한 정보에 맞춰/, tag);
+    await p.getByRole("link", { name: "영농일지 개발 사례" }).click(); await p.waitForURL("**/diary#cases");
+    await p.locator(".next").click(); await p.waitForURL("**/work/dallimo");
+    await p.getByRole("link", { name: /내 순위 응답 시간을/ }).click(); await p.waitForURL("**/dallimo/ranking");
+    await p.locator(".case-reading .bars").waitFor(); await shot(p, `${tag}-case`);
+    await p.locator(".top nav").getByRole("link", { name: "프로젝트" }).click(); await p.waitForURL("**/work");
+    await p.getByRole("navigation", { name: "프로젝트 구분" }).getByRole("link", { name: /팀/ }).click(); await p.waitForURL("**/work?group=team");
+    await p.locator(".top nav").getByRole("link", { name: "이력" }).click(); await p.waitForURL("**/profile"); await has(p, "정보처리기사", tag); await shot(p, `${tag}-profile`, true);
     await p.goto(B + "/work/none", { waitUntil: "networkidle" }); await has(p, "없는 페이지입니다.", "404 화면");
   };
 
-  // 앱의 규칙을 옮겨 온 예시들
-  const demos = async (w, h, tag) => {
-    const p = await open(w, h, "/work/dallimo/try", { reducedMotion: "reduce" }); const go = (u) => p.goto(B + `/work/${u}`, { waitUntil: "networkidle" });
-    ok(await p.locator(".reset").count() === 0, `${tag} 처음에는 되돌리기 없음`);
-    await click(p, "9분 08초 추가"); await has(p, "9:08 완주. 최고 기록이 바뀌었습니다. 현재 2위입니다.", tag);
-    await click(p, "10분 40초 추가"); await has(p, "10:40 완주. 최고 기록은 그대로입니다. 현재 2위입니다.", tag);
-    await click(p, "처음으로"); await has(p, "지금 최고 기록은 10분 13초입니다.", tag); ok(await p.evaluate(() => document.activeElement?.className) === "ask", `${tag} 되돌린 뒤 포커스`);
-    await go("memme/share"); await click(p, "일반 글자 공유"); await has(p, "비어 있음", tag); await click(p, "링크 공유"); await has(p, "링크 1개", tag); await click(p, "맴매 열기"); await click(p, "보드에 저장"); await has(p, "링크를 새 보드에 저장했습니다.", tag);
-    await go("haeum/try"); await p.getByRole("button", { name: "오른쪽 어깨 앞" }).click(); await p.getByRole("button", { name: "4단계" }).click(); await p.getByRole("button", { name: "가슴" }).click(); await has(p, "오른쪽 어깨 앞 4단계, 가슴 2단계", tag); await shot(p, `${tag}-haeum`, true); await click(p, "뒷면"); await p.getByRole("button", { name: "허리" }).click(); await has(p, "허리 2단계", tag);
-    await go("eventory/hashtag"); const t = p.locator("#tag-input"); for (const x of ["축제", "축제"]) { await t.fill(x); await t.press("Enter"); } await has(p, "이미 등록한 태그입니다.", tag);
-    await t.dispatchEvent("compositionstart"); await t.fill("음악"); await t.press("Enter"); ok(await p.locator(".tags button").count() === 1, "조합 중 Enter 무시"); await t.dispatchEvent("compositionend"); await t.press("Enter"); ok(await p.locator(".tags button").count() === 2, "조합 뒤 Enter 등록");
-    await go("farmtalk/alerts"); const sw = (n) => p.getByRole("switch", { name: n });
-    await sw("휴대폰").click(); ok(await sw("태블릿").getAttribute("aria-checked") === "false", "계정별"); await sw("휴대폰").click(); await click(p, "기기별 설정"); await sw("휴대폰").click(); ok(await sw("태블릿").getAttribute("aria-checked") === "true" && await sw("휴대폰").getAttribute("aria-checked") === "false", "기기별"); await shot(p, `${tag}-alerts`, true);
-    await go("reload/try"); await click(p, "수거 목록에 담기"); await has(p, "플라스틱 1개를 담았습니다.", tag); await p.selectOption("#reload-item", "유리"); await click(p, "수거 목록에 담기"); await has(p, "유리 1개를 담았습니다.", tag); await shot(p, `${tag}-reload`, true);
-    await go("nutrition/review"); const badge = () => p.locator(".badge").innerText(); await click(p, /식사 안내/); await has(p, "오늘의 식단 목록", tag); await click(p, /식사 안내/); ok(await badge() === "1", "중복 차감");
-    await p.locator(".dishes button").nth(1).click(); await has(p, "주먹밥 리뷰 작성", tag); await click(p, /리뷰 요청/); await has(p, "참치김밥 리뷰 작성", tag); ok(await badge() === "0", "안 읽은 개수");
-    await p.getByRole("radio", { name: "4점" }).check(); await p.fill("#review-text", "맛있어요"); await click(p, "작성해 보기"); await has(p, "작성을 마쳤습니다.", tag); await shot(p, `${tag}-review`, true);
-    await go("dallimo"); await click(p, "러닝 기록 크게 보기"); await p.keyboard.press("ArrowRight"); await p.keyboard.press("ArrowRight"); ok(await p.locator("dialog[open] figcaption").innerText() === "코스별 순위", "갤러리 넘기기"); ok(await p.locator("dialog[open] .sample").isVisible() && await p.locator(".gallery header .sample").isVisible(), "예시 데이터 표시"); await p.keyboard.press("Escape"); ok(await p.evaluate(() => document.activeElement?.getAttribute("aria-label")) === "러닝 기록 크게 보기", "갤러리 포커스 복귀");
+  const gallery = async (w, h) => {
+    const p = await open(w, h, "/work/dallimo", { reducedMotion: "reduce" });
+    await click(p, "러닝 기록 크게 보기"); await p.keyboard.press("ArrowRight"); await p.keyboard.press("ArrowRight"); ok(await p.locator("dialog[open] figcaption").innerText() === "코스별 순위", "갤러리 넘기기"); ok(await p.locator("dialog[open] .sample").isVisible() && await p.locator(".gallery header .sample").isVisible(), "예시 데이터 표시"); await p.keyboard.press("Escape"); ok(await p.evaluate(() => document.activeElement?.getAttribute("aria-label")) === "러닝 기록 크게 보기", "갤러리 포커스 복귀");
   };
 
   // 가로 넘침, 작은 클릭 영역, 명도 대비. 683px은 1366px 화면의 200% 확대와 같다.
@@ -96,13 +125,13 @@ const ok = (c, m) => { if (!c) fails.push(m); };
     const p = await open(w, 800, "/", { reducedMotion: "reduce" });
     for (const path of PATHS) {
       await p.goto(B + path, { waitUntil: "networkidle" });
+      ok(await p.locator(simulation).count() === 0, `${w} ${path} 체험 없음`);
       await p.evaluate(async () => { for (const i of document.images) { i.loading = "eager"; await i.decode().catch(() => {}); } });
       await p.waitForTimeout(150); const r = await p.evaluate(() => {
         const W = document.documentElement.clientWidth;
         const seen = (e) => e.getClientRects().length && !e.closest(".sr,.skip,dialog,.thumb");
         const name = (e) => `${e.tagName}.${e.className?.baseVal ?? e.className} ${e.textContent.slice(0, 16)}`;
-        // 뒤에 겹친 화면은 일부러 영역 끝에서 잘린다. 페이지가 옆으로 밀리는지는 sw가 본다
-        const over = [...document.querySelectorAll("body *")].filter((e) => seen(e) && !e.closest('svg,.shot[aria-hidden="true"],.pics') && e.getBoundingClientRect().right > W + 1).map(name);
+        const over = [...document.querySelectorAll("body *")].filter((e) => seen(e) && !e.closest("svg,.rail .track") && e.getBoundingClientRect().right > W + 1).map(name);
         const small = [...document.querySelectorAll("a,button,select")].filter((e) => seen(e) && e.getBoundingClientRect().height < 43.5 && !e.closest("h1")).map(name);
         const lum = (c) => { const v = c.match(/[\d.]+/g).slice(0, 3).map((x) => (x /= 255) <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
         const low = [...document.querySelectorAll("body *")].filter((e) => seen(e) && !e.closest("svg") && [...e.childNodes].some((n) => n.nodeType === 3 && n.data.trim())).filter((e) => {
@@ -111,38 +140,65 @@ const ok = (c, m) => { if (!c) fails.push(m); };
           const bg = `rgb(${layers.reverse().reduce((base, v) => base.map((b, i) => b + (v[i] - b) * (v[3] ?? 1)), [255, 255, 255]).join(",")})`;
           const [a, z] = [lum(getComputedStyle(e).color), lum(bg)].sort((x, y) => y - x); return (a + 0.05) / (z + 0.05) < 4.5;
         }).map(name);
-        const warped = [...document.images].filter((i) => seen(i) && i.naturalWidth && Math.abs(i.clientWidth / i.clientHeight / (i.naturalWidth / i.naturalHeight) - 1) > 0.03).map((i) => i.src.split("/").pop());
-        // 스위치가 옆 글자를 덮지 않는다
-        const cover = [...document.querySelectorAll(".settings .line")].filter((e) => { const g = document.createRange(); g.selectNodeContents(e.querySelector("span")); return g.getBoundingClientRect().right > e.querySelector("i").getBoundingClientRect().left; }).map(name);
-        const broken = [...document.querySelectorAll(".settings .line span,.segmented button,.actions button,.top a")].filter((e) => { const g = document.createRange(); const first = document.createTreeWalker(e, 4).nextNode(); g.selectNodeContents(first); return new Set([...g.getClientRects()].filter((q) => q.width > 1).map((q) => Math.round(q.top))).size > 1 || e.scrollWidth > e.clientWidth + 1 && e.tagName !== "SPAN"; }).map(name);
-        // 안쪽 영역에서도 옆으로 밀리거나 아래가 잘리지 않는다
-        const tall = [...document.querySelectorAll(".show")].some((e) => e.scrollHeight > e.clientHeight + 1);
-        const side = [...document.querySelectorAll(".show,.room,.tile .say")].filter((e) => e.scrollWidth > e.clientWidth + 1).map(name);
-        return { cover, tall, side, warped, broken, sw: document.documentElement.scrollWidth > W, over: over.slice(0, 4), small: small.slice(0, 4), low: low.slice(0, 4) };
+        const warped = [...document.images].filter((i) => seen(i) && getComputedStyle(i).objectFit !== "cover" && i.naturalWidth && Math.abs(i.clientWidth / i.clientHeight / (i.naturalWidth / i.naturalHeight) - 1) > 0.03).map((i) => i.src.split("/").pop());
+        const broken = [...document.querySelectorAll(".top a")].filter((e) => { const g = document.createRange(); const first = document.createTreeWalker(e, 4).nextNode(); g.selectNodeContents(first); return new Set([...g.getClientRects()].filter((q) => q.width > 1).map((q) => Math.round(q.top))).size > 1 || e.scrollWidth > e.clientWidth + 1; }).map(name);
+        const side = [...document.querySelectorAll(".room,.project-card")].filter((e) => e.scrollWidth > e.clientWidth + 1).map(name);
+        return { side, warped, broken, sw: document.documentElement.scrollWidth > W, over: over.slice(0, 4), small: small.slice(0, 4), low: low.slice(0, 4) };
       });
-      ok(!r.cover.length && !r.tall && !r.side.length && !r.warped.length && !r.broken.length && !r.sw && !r.over.length && !r.small.length && !r.low.length, `${w} ${path} ${JSON.stringify(r)}`);
-    }
-  };
-
-  // PC에서 오른쪽 화면이 한 번에 다 보이는지. 요소가 메뉴 아래와 창 안에 들어와야 한다
-  const fit = async () => {
-    for (const [w, h] of [[1280, 720], [1366, 768], [1440, 790], [1920, 1000]]) {
-      const p = await open(w, h, "/", { reducedMotion: "reduce" });
-      for (const u of PATHS.filter((x) => x.startsWith("/work"))) { await p.goto(B + u, { waitUntil: "networkidle" }); const o = await p.locator(".fit").evaluate((e) => { const a = [...e.querySelectorAll("*")].filter((x) => x.getClientRects().length && !x.closest("[aria-hidden=true]")).map((x) => x.getBoundingClientRect()); return [Math.round(Math.min(...a.map((r) => r.top))), Math.round(Math.max(...a.map((r) => r.bottom)) - innerHeight)]; }); ok(o[0] >= 64 && o[1] <= 0, `${w}x${h} ${u} 위 ${o[0]} 아래 ${o[1]}`); }
-      await p.context().close();
+      ok(!r.side.length && !r.warped.length && !r.broken.length && !r.sw && !r.over.length && !r.small.length && !r.low.length, `${w} ${path} ${JSON.stringify(r)}`);
     }
   };
 
   const keyboard = async () => {
     const p = await open(1366, 768, "/", { reducedMotion: "reduce" }); const on = () => p.evaluate(() => document.activeElement.textContent);
-    await p.keyboard.press("Tab"); ok(await p.evaluate(() => document.activeElement.className) === "skip", "건너뛰기 링크");
-    for (let i = 0; i < 20 && !/^팜톡톡/.test(await on()); i++) await p.keyboard.press("Tab");
-    await p.keyboard.press("Enter"); await p.waitForURL("**/farmtalk"); const fixed = () => p.locator(".show").getAttribute("data-fixed");
-    ok(await fixed() === "true", "동작 줄이기면 고친 뒤부터"); for (let i = 0; i < 20 && !/^웹만 있을 때/.test(await on()); i++) await p.keyboard.press("Tab");
-    await p.keyboard.press("Enter"); ok(await fixed() === "false", "키보드로 고치기 전 보기");
+    await p.keyboard.press("Tab"); ok(await p.locator(".skip").evaluate((e) => {
+      const r = e.getBoundingClientRect();
+      return e === document.activeElement && e === document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+    }), "건너뛰기 링크가 포커스를 받고 헤더 위에 표시됨");
+    for (let i = 0; i < 20 && !/달리모/.test(await on()); i++) await p.keyboard.press("Tab");
+    await p.keyboard.press("Enter"); await p.waitForURL("**/dallimo");
+    for (let i = 0; i < 32 && !/^내 순위 응답 시간을/.test(await on()); i++) await p.keyboard.press("Tab");
+    await p.keyboard.press("Enter"); await p.waitForURL("**/dallimo/ranking");
+    await p.getByRole("heading", { level: 1, name: /내 순위 응답 시간을/ }).waitFor();
   };
 
-  const jobs = { fit, wide: () => walk(1366, 768, "d"), phone: () => walk(390, 844, "m"), html, ddemo: () => demos(1366, 768, "d"), mdemo: () => demos(390, 844, "m"), keyboard };
+  const wideHome = async () => {
+    const p = await open(2560, 1266, "/", { reducedMotion: "reduce" });
+    const frame = await p.locator(".home").boundingBox();
+    const hero = await p.locator(".identity").boundingBox();
+    const feature = await p.locator(".showcase").boundingBox();
+    ok(frame.width >= 2560 * 0.85 && hero.width >= 2560 * 0.84 && feature.y < 950, "대형 화면에서 홈 폭과 대표 작업 위치");
+    await shot(p, "wide-home", true);
+  };
+
+  const examples = async () => {
+    const p = await open(390,844,"/work?group=team&view=list");
+    ok(await p.locator('[data-layout="list"] .project-card').count() === 5, "공유한 필터와 보기 복원");
+    await p.goto(B + "/work/dallimo", {waitUntil:"networkidle"});
+    await click(p, /코스 인증 해보기/);
+    await p.getByRole("slider").focus();
+    await p.keyboard.press("ArrowLeft");
+    await has(p, "인증 실패", "인증 기준 미달");
+    await p.keyboard.press("ArrowRight");
+    await has(p, "인증 통과", "인증 경곗값");
+    await shot(p,"gps");
+    await p.keyboard.press("Escape");
+    ok(await p.locator(".try-button:focus").count() === 1,"예시에서 원래 버튼으로 복귀");
+    await p.keyboard.press("Control+k");
+    await p.getByRole("searchbox").fill("맴매");
+    await p.keyboard.press("Enter");
+    await p.waitForURL("**/work/memme");
+    await click(p, /링크 공유 해보기/);
+    await click(p, /github.com 공유/); await click(p, /react.dev 공유/); await click(p, /맴매 열어/);
+    ok(await p.locator(".buffer b").last().textContent() === "react.dev","마지막 주소만 저장");
+    await p.goto(B+"/work/eventory",{waitUntil:"networkidle"});
+    await click(p, /태그 입력 해보기/);
+    await p.getByLabel("새 해시태그").fill("서울");
+    await p.keyboard.press("Enter");
+    await click(p, /서울 삭제/);
+    ok(await p.locator(".example").getByRole("button",{name:/서울 삭제/}).count() === 0,"해시태그 삭제");
+  };
+  const jobs = { examples, wide: () => walk(1366, 768, "d"), phone: () => walk(390, 844, "m"), html, desktopGallery: () => gallery(1366, 768), mobileGallery: () => gallery(390, 844), keyboard, wideHome };
   for (const w of [320, 390, 683, 768, 1024, 1366, 1920]) jobs[`layout${w}`] = () => layout(w);
   const list = Object.entries(jobs);
   await Promise.all(Array.from({ length: 7 }, async () => { for (let j; (j = list.shift()); ) try { await j[1](); } catch (e) { fails.push(`${j[0]} 중단: ${e.message.slice(0, 400)}`); } }));

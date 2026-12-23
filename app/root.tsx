@@ -1,9 +1,12 @@
-import { useEffect, useRef } from "react";
+import { Search, Moon, Sun } from "lucide-react";
+import { Finder } from "./components/finder";
+import { MotionConfig } from "motion/react";
+import { useEffect, useRef, useState } from "react";
 import { Link, Links, Meta, NavLink, Outlet, Scripts, ScrollRestoration, useLocation } from "react-router";
 import type { ReactNode } from "react";
 import { site } from "./data/site";
-import { DemoProvider } from "./demos/context";
 import "./styles.css";
+import "./studio.css";
 
 export const links = () => [
   { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
@@ -12,11 +15,17 @@ export const links = () => [
 
 export function Layout({ children }: { children: ReactNode }) {
   return (
-    <html lang="ko">
+    <html lang="ko" suppressHydrationWarning>
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <meta name="theme-color" content="#0c1a3a" />
+        <meta name="theme-color" content="#ffffff" suppressHydrationWarning />
+        <script dangerouslySetInnerHTML={{ __html: `try {
+          if (localStorage.getItem("theme") === "night") {
+            document.documentElement.dataset.theme = "night";
+            document.querySelector('meta[name="theme-color"]').content = "#121925";
+          }
+        } catch {}` }} />
         <Meta />
         <Links />
       </head>
@@ -31,35 +40,50 @@ export function Layout({ children }: { children: ReactNode }) {
 
 export default function App() {
   const { pathname } = useLocation();
-  // 같은 프로젝트 안에서 볼 문제만 바꿀 때는 포커스를 옮기지 않는다.
-  const place = pathname.split("/").slice(1, 3).join("/");
   const first = useRef(true);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [dark, setDark] = useState(false);
+  useEffect(() => { setDark(document.documentElement.dataset.theme === "night"); }, []);
+  const search = () => dialog.current?.showModal();
+  const toggleTheme = () => {
+    const theme = dark ? "day" : "night";
+    document.documentElement.dataset.theme = theme;
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#ffffff" : "#121925");
+    setDark(!dark);
+    try { localStorage.setItem("theme", theme); } catch { /* 저장을 차단한 경우 현재 탭에만 적용 */ }
+  };
 
   // 화면을 옮기면 새 제목으로 포커스를 보내 현재 위치를 알린다.
   useEffect(() => {
     if (first.current) { first.current = false; return; }
     if (!location.hash) document.querySelector<HTMLElement>("h1")?.focus({ preventScroll: true });
-  }, [place]);
+  }, [pathname]);
 
   const out = <><a href={site.github} target="_blank" rel="noreferrer">GitHub<span className="sr"> 새 창</span></a><a href={site.blog} target="_blank" rel="noreferrer">블로그<span className="sr"> 새 창</span></a></>;
   return (
-    <DemoProvider>
+    <MotionConfig reducedMotion="user">
       <a className="skip" href="#main">본문으로 건너뛰기</a>
-      <header className="top" data-dark={pathname === "/" || pathname.startsWith("/ai")}>
-        <Link className="brand" to="/" viewTransition aria-current={pathname === "/" ? "page" : undefined}>{site.name}</Link>
+      <header className="top">
+        <Link className="brand" aria-label="서동섭 홈" to="/" viewTransition>
+          <img src="/favicon.svg" width="33" height="30" alt="" /><span>dongseop</span>
+        </Link>
         <nav aria-label="메뉴">
-          <Link to="/#work" aria-current={place.startsWith("work") ? "true" : undefined}>프로젝트</Link>
-          <NavLink to="/ai" viewTransition><span className="long">AI와 일하는 방식</span><span className="short" aria-hidden="true">AI</span></NavLink>
+          <NavLink to="/" end viewTransition>홈</NavLink>
+          <NavLink to="/work" viewTransition>프로젝트</NavLink>
           <NavLink to="/profile" viewTransition>이력</NavLink>
         </nav>
-        <p>{out}</p>
+        <div className="tools">
+          <button className="icon-button" aria-label="검색" aria-keyshortcuts="Control+k Meta+k" title="검색 (Ctrl+K)" onClick={search}><Search size={21} /></button>
+          <button className="icon-button" aria-label={dark ? "밝은 테마" : "어두운 테마"} onClick={toggleTheme}>{dark ? <Sun size={21} /> : <Moon size={21} />}</button>
+        </div>
       </header>
-      <Outlet />
+      <Finder dialog={dialog} />
+      <Outlet context={{ search, toggleTheme, dark }} />
       <footer className="end">
-        {place.startsWith("profile") ? <p>{site.name}, {site.title}</p> : <p>경력과 수상, 논문은 <Link className="more" to="/profile" viewTransition>이력</Link>에 정리했습니다.</p>}
+        <p>{site.name}</p>
         <p className="out">{out}</p>
       </footer>
-    </DemoProvider>
+    </MotionConfig>
   );
 }
 

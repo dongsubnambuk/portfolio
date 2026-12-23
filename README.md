@@ -6,16 +6,21 @@ React, TypeScript, React Router로 만든 정적 사이트입니다. 주소를 �
 npm install
 npm run dev        # 개발 서버
 npm run typecheck
-npm test           # 동작 예시 규칙
+npm test           # 프로젝트 원고와 연결 확인
 npm run build      # build/client에 결과물 생성
 npm run preview    # 빌드 결과 확인 (http://localhost:4173)
 node tests/browser.cjs   # preview를 켠 상태에서 브라우저 검사 (Playwright 필요)
 ```
 
 - 원고: `app/data/site-data.json`
-- 동작 예시의 규칙: `app/demos/state.ts`, 화면: `app/demos/*.tsx`
-- 색과 여백: `app/styles.css` 위쪽의 `:root`
+- 색과 여백은 `app/styles.css`의 `:root`에서, 홈과 목록의 배치는 `app/studio.css`에서 관리합니다.
+- 프로젝트별 표지는 `public/art/{slug}.webp`에서 불러옵니다. 서비스 캡처는 `public/media`에 따로 보관합니다.
+- 갈무리11 Bold는 `public/fonts/Galmuri-LICENSE.txt`의 SIL OFL 1.1을 따릅니다.
 - 원고의 글자가 바뀌면 `python scripts/subset-font.py`로 글꼴을 다시 만듭니다.
 - 배포할 폴더는 `build/client`입니다. 없는 주소에는 `404.html`을 돌려주도록 설정합니다.
 
-첫 화면은 `app/routes/home.tsx`, 프로젝트 화면은 `app/components/work-view.tsx`입니다. 프로젝트 순서와 내세울 문제는 `app/data/menu.ts`에서 정합니다. 고치기 전과 뒤를 바꿔 보는 화면은 `app/components/visuals.tsx`, 긴 설명 창은 `app/components/reading.tsx`입니다. 강조 구절은 `app/data/points.ts`에서 고칩니다.
+첫 화면은 `/`, 전체 프로젝트는 `/work`, 개별 프로젝트는 `/work/:slug`, 이력은 `/profile`에서 봅니다. 프로젝트 분류와 순서는 `app/data/menu.ts`에서 정합니다. 역할, 기여 범위와 사례는 `app/data/site-data.json`에 있습니다.
+
+검색은 `Ctrl+K` 또는 `⌘K`로 열 수 있습니다. 예시 주소 `/work?group=team&view=list`는 팀 프로젝트만 목록으로 보여 줍니다. `app/components/project-preview.tsx`의 세 가지 예시는 브라우저 메모리에서 실행하며 실제 앱이나 서버로 데이터를 보내지 않습니다.
+
+회사 프로젝트에는 공개 제품 링크와 요약 원고를 사용합니다. 내부 화면 원본과 운영 정보는 `public` 및 클라이언트에서 읽는 데이터에 넣지 않습니다.

@@ -1,7 +1,11 @@
 import type { Config } from "@react-router/dev/config";
-import { MENU, casesOf } from "./app/data/menu";
+import { MENU, casesOf, legacyTryProjects } from "./app/data/menu";
 
 export default {
   ssr: false,
-  prerender: ["/", "/ai", "/profile", ...MENU.flatMap((m) => [`/work/${m.slug}`, ...casesOf(m.slug).map((v) => `/work/${m.slug}/${v.id}`)])],
+  prerender: [
+    "/", "/work", "/ai", "/profile",
+    ...MENU.flatMap((m) => [`/work/${m.slug}`, ...casesOf(m.slug).map((n) => `/work/${m.slug}/${n.slug}`)]),
+    ...legacyTryProjects.map((slug) => `/work/${slug}/try`),
+  ],
 } satisfies Config;

@@ -10,22 +10,29 @@ export type Benchmark = {
 export type Project = {
   slug: string;
   name: string;
-  label: string;
   context: string;
   role: string;
+  scope: string;
+  contribution: { area: string; ownership: string; detail: string }[];
   service: string;
   description: string;
   tools: string[];
   images: Shot[];
   links: { text: string; href: string }[];
-  demo: string;
   benchmark?: Benchmark;
 };
-export type Note = {
+type NoteHeading = {
   slug: string;
   project: string;
   title: string;
   topic: string;
+};
+
+export type SummaryNote = NoteHeading & {
+  summary: { problem: string; work: string; result: string };
+};
+
+export type DetailedNote = NoteHeading & {
   code?: string;
   /** 문제, 원인, 해결 */
   story: [string, string, string];
@@ -38,6 +45,8 @@ export type Note = {
   /** 아직 남은 점 */
   left?: string;
 };
+
+export type Note = SummaryNote | DetailedNote;
 
 export const site = raw as unknown as {
   name: string;
@@ -70,7 +79,6 @@ export function pageMeta(title: string, description: string) {
 
 // 달리모 캡처의 인물, 기록, 인원수는 저장소 README에 적힌 가상 데이터다.
 export const sampleNotes: Record<string, string> = {
-  farmtalk: "App Store에 공개된 화면입니다.",
   dallimo: "화면 속 이름과 기록, 인원수는 예시 데이터입니다.",
   eventory: "공개된 코드를 실행해 캡처한 화면입니다.",
 };

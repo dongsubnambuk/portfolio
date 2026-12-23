@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import type { Shot } from "../data/site";
+import { Rail } from "./rail";
 import { Device, Picture } from "./picture";
 
 export function Screens({ shots, note }: { shots: Shot[]; note?: string }) {
@@ -10,17 +11,16 @@ export function Screens({ shots, note }: { shots: Shot[]; note?: string }) {
 
   return (
     <section className="gallery" aria-labelledby="screens-title">
-      <header><h2 id="screens-title">실제 앱 화면</h2>{note && <p className="sample">{note}</p>}</header>
-      <ul className="screens" data-n={shots.length}>
+      <Rail label="앱 화면" title={<><h2 id="screens-title">실제 앱 화면</h2>{note && <p className="sample">{note}</p>}</>}>
         {shots.map((s) => (
           <li key={s.file}>
             <button onClick={() => { setCurrent(s); dialog.current?.showModal(); }} aria-label={`${s.caption} 크게 보기`}>
-              <Device shot={s} width="260px" />
+              <Device shot={s} width="(max-width:560px) 180px, 260px" />
             </button>
             <span>{s.caption}</span>
           </li>
         ))}
-      </ul>
+      </Rail>
       <dialog
         ref={dialog}
         aria-label="앱 화면 크게 보기"

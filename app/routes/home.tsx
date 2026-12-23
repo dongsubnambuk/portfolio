@@ -54,13 +54,6 @@ const SKILLS = [
   ["그 외", "YOLOv8, Flask, AWS, GitHub Actions", "새로고침 사진 인식과 배포"],
 ];
 
-const LIST = [
-  { slug: "farmtalk", where: "회사", did: "앱을 혼자 개발해 두 스토어에 출시" },
-  { slug: "diary", where: "회사", did: "화면 설계와 프론트엔드 전체" },
-  { slug: "dallimo", where: "개인", did: "기획, 앱, 서버, App Store 출시" },
-  { slug: "reload", where: "팀", did: "사진 인식 제안과 재학습, 앱 연결" },
-];
-
 // 영역은 섞지 않는다. 한 줄 소개, AI에게 일을 맡기는 방식, 프로젝트, 기술과 이력 순서다.
 export default function Home() {
   return (
@@ -73,10 +66,6 @@ export default function Home() {
       <Handoff />
 
       <span className="spot" id="projects" />
-      <section className="list" aria-labelledby="list-title">
-        <h2 id="list-title">프로젝트</h2>
-        <ul>{LIST.map((x) => <li key={x.slug}><Link to={`#${x.slug}`}><b>{findProject(x.slug)!.name}</b><span>{x.did}</span><small>{x.where}</small></Link></li>)}</ul>
-      </section>
       <Scene slug="farmtalk" dark from="회사 · 유비엔 AI솔루션개발팀" job="Android와 iOS 앱 단독 개발과 출시, 웹 원격제어 화면, 경보 발송 API" wins={FARMTALK} />
       <Scene slug="diary" from="회사 · 유비엔 AI솔루션개발팀" job="화면 설계와 프론트엔드 전체" wins={DIARY} />
       <Scene slug="dallimo" dark from="개인 · 혼자 개발" job="기획, iPhone과 Apple Watch 앱, 서버, App Store 출시" wins={DALLIMO} />
@@ -99,7 +88,7 @@ export default function Home() {
           <h2 id="base-title">학력과 자격</h2>
           <ul className="base">
             <li><b>계명대학교 컴퓨터공학과</b><span>2020년 3월 입학, 2026년 2월 졸업</span></li>
-            <li><b>정보처리기사, SQLD</b><span>컴퓨터활용능력 1급, 한국사능력검정시험 2급</span></li>
+            <li><b>정보처리기사, SQLD</b></li>
             <li><b>멋쟁이사자처럼 13기 부회장</b><span>동아리원 44명의 수업을 입문과 심화로 나눔</span></li>
             <li><b>수상 {site.awards.length}건, 논문 {site.papers.length}편</b><span>공모전과 한국정보기술학회</span></li>
           </ul>

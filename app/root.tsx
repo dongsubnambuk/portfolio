@@ -64,7 +64,6 @@ export default function App() {
       <footer className="foot">
         <a href={site.github} target="_blank" rel="noreferrer">GitHub<span className="sr"> 새 창</span></a>
         <a href={site.blog} target="_blank" rel="noreferrer">블로그<span className="sr"> 새 창</span></a>
-        <small>{site.name}, {site.title}</small>
       </footer>
     </DemoProvider>
   );

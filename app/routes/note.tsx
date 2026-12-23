@@ -62,8 +62,8 @@ export default function NotePage({ params }: Route.ComponentProps) {
         </article>
         <aside>
           {note.result && <p className="result"><b>결과</b>{note.result}</p>}
-          <p className="context">{project.name}, {note.topic}</p>
-          <Link className="button" to={`/work/${project.slug}`} viewTransition>{project.name} 직접 써 보기</Link>
+          <p className="context">{note.topic}</p>
+          <Link className="button" to={`/work/${project.slug}`} viewTransition>{project.name} 프로젝트 보기</Link>
           {(note.code ? [{ text: "근거 코드 보기", href: note.code }] : project.links).map((l) => (
             <a key={l.href} className="more" href={l.href} target="_blank" rel="noreferrer">{l.text}<span className="sr"> 새 창</span></a>
           ))}

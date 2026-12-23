@@ -14,7 +14,6 @@ export default function Profile() {
   return (
     <main id="main" className="areas resume">
       <header className="open short">
-        <p>웹·앱 개발자 서동섭</p>
         <h1 tabIndex={-1}><span>이력</span></h1>
         <p className="what">유비엔에서 스마트팜 웹과 앱, 서버를 만들고 있습니다.</p>
       </header>

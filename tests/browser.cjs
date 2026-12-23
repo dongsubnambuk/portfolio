@@ -49,7 +49,7 @@ const ok = (c, m) => { if (!c) fails.push(m); };
     await click(p, /^고친 뒤$/); await click(p, "장비 B OFF"); await p.waitForTimeout(1300); ok(await led() === "ON,OFF,ON,ON", `${tag} 고친 뒤 유지`); await shot(p, `${tag}-ai`); await p.evaluate(() => scrollTo(0, 0));
     const q = await open(w, h); const scene = (id) => q.locator(`[data-scene=${id}]`);
     const jump = async (id) => { await q.evaluate((v) => document.getElementById(v).scrollIntoView(), id); await q.waitForTimeout(400); };
-    for (const [n, id] of [["달리모", "dallimo"], ["팜톡톡", "farmtalk"]]) { await jump("projects"); await q.locator(".list").getByRole("link", { name: n }).click(); await q.waitForTimeout(500); ok(await q.evaluate(([v, x]) => document.elementFromPoint(x, innerHeight * 0.4)?.closest(".scene")?.dataset.scene === v, [id, w / 3]), `${tag} ${id} 이동`); }
+    for (const id of ["dallimo", "farmtalk"]) { await jump(id); ok(await q.evaluate(([v, x]) => document.elementFromPoint(x, innerHeight * 0.4)?.closest(".scene")?.dataset.scene === v, [id, w / 3]), `${tag} ${id} 이동`); }
     if (w > 1000) { await q.locator(".bug").evaluate((e) => scrollBy(0, e.getBoundingClientRect().top - 72)); await q.waitForTimeout(200); ok(await q.locator(".bug").evaluate((e) => e.getBoundingClientRect().bottom <= innerHeight), `${tag} AI 영역이 한 화면에 들어옴`); }
     // 한 프로젝트에서 한 일을 바꿔 본다
     await scene("farmtalk").getByRole("button", { name: "모터 상태" }).click(); ok(await scene("farmtalk").locator("h3").innerText().then((x) => /새 센서값으로/.test(x)), `${tag} 한 일 바꾸기`); ok(await scene("farmtalk").locator(".more").getAttribute("href") === "/notes/motor", `${tag} 과정 링크`);
@@ -103,7 +103,7 @@ const ok = (c, m) => { if (!c) fails.push(m); };
     await click(p, /리뷰 요청/); await has(p, "참치김밥 리뷰 작성", tag); ok(await badge() === "0", "안 읽은 개수");
     await p.getByRole("radio", { name: "4점" }).check(); await p.fill("#review-text", "맛있어요"); await click(p, "작성해 보기"); await has(p, "작성을 마쳤습니다.", tag);
     await shot(p, `${tag}-nutrition`, true);
-    await click(p, "처음으로"); await has(p, "알림을 열면", tag);
+    await click(p, "처음으로"); await has(p, "알림을 열면", tag); ok(await p.locator(".reset").count() === 0 && await p.evaluate(() => document.activeElement?.id === "demo-title"), `${tag} 되돌린 뒤 버튼 숨김`);
     await go("달리모"); await has(p, "현재 2위입니다.", `${tag} 다른 예시 유지`);
     await p.goBack(); await p.waitForURL("**/nutrition"); await p.reload(); ok(await p.locator("h1").innerText() === "우리동네영양사", "뒤로 가기와 새로고침");
     // 확대 화면
@@ -119,7 +119,7 @@ const ok = (c, m) => { if (!c) fails.push(m); };
     for (const n of site.notes) {
       await p.goto(B + "/notes"); await p.locator(`main a[href="/notes/${n.slug}"]`).click(); await p.waitForURL(`**/notes/${n.slug}`);
       if (n.slug === "ranking") await shot(p, `${tag}-note`, true);
-      await p.getByRole("link", { name: /직접 써 보기/ }).click(); await p.waitForURL(`**/work/${n.project}`);
+      await p.getByRole("link", { name: /프로젝트 보기$/ }).click(); await p.waitForURL(`**/work/${n.project}`);
       await p.getByRole("heading", { level: 1, name: site.projects.find((x) => x.slug === n.project).name, exact: true }).waitFor({ timeout: 2500 });
     }
     await p.goto(B + "/profile"); await shot(p, `${tag}-profile`, true);

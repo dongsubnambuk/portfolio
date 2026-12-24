@@ -62,10 +62,13 @@ const ok = (c, m) => { if (!c) fails.push(m); };
     ok(await p.getByRole("heading", { level: 1, name: /개발자 서동섭입니다/ }).isVisible(), `${tag} 인사말`);
     ok(await p.locator(".hero-copy").textContent() === intro, `${tag} 개발 방식 소개`);
     ok(await p.locator(".hero-copy").evaluate((e) => e.getBoundingClientRect().bottom <= innerHeight), `${tag} 첫 화면에서 소개 전체 확인`);
-    ok(await p.locator(".dial a").count() === 8, tag + " 홈 프로젝트");
-    ok(await p.locator(".portal img").evaluate(i => i.naturalWidth > 0), tag + " 첫 사례 사진");
-    await p.waitForTimeout(850);
+    ok(await p.locator(".feature").count() === 8, tag + " 홈 프로젝트");
+    await p.locator(".play-art").waitFor();
+    await p.waitForTimeout(1200);
+    await click(p,"모션 일시정지");
+    ok(await p.locator("canvas").isVisible(), tag + " 입체 그래픽");
     await shot(p, tag + "-home");
+    await click(p,"모션 재생");
     await click(p, "검색");
     const search = p.getByRole("searchbox");
     await search.fill("유비엔");
@@ -74,14 +77,16 @@ const ok = (c, m) => { if (!c) fails.push(m); };
     await search.fill("GPS");
     await has(p.locator("dialog[open]"), "실제로 달린 기록", tag);
     await p.keyboard.press("Escape");
-    await click(p, "다음 프로젝트");
-    await p.getByRole("button", { name: "이전 프로젝트" }).click();
-    await p.getByRole("heading",{level:1,name:"우리동네영양사"}).waitFor();
-    await p.getByRole("link",{name:"소개로 돌아가기"}).click();
+    await p.locator(".jump").click();
+    await p.waitForFunction(() => Math.abs(document.querySelector("#projects").getBoundingClientRect().top) <= 2);
+    ok((await p.locator('[data-group=company] h3').allTextContents()).join(",") === "팜톡톡,영농일지",tag+" 홈 회사 작업");
+    await p.locator("#farmtalk summary").click();
+    await has(p, "원격제어 화면을 고친 과정", tag);
+    await shot(p, tag + "-work");
     await p.getByRole("link",{name:"전체 프로젝트",exact:true}).click(); await p.waitForURL("**/work");
-    await click(p,"어두운 테마");
-    await p.locator("html[data-theme=night]").waitFor();
     await click(p,"밝은 테마");
+    await p.locator("html[data-theme=day]").waitFor();
+    await click(p,"어두운 테마");
     const filters = p.getByRole("navigation", { name: "프로젝트 구분" });
     for (const [label,count] of [["회사",2],["개인",1],["팀",5],["전체",8]]) {
       await filters.getByRole("link",{ name: new RegExp(label) }).click();
@@ -140,7 +145,7 @@ const ok = (c, m) => { if (!c) fails.push(m); };
         const seen = (e) => e.getClientRects().length && !e.closest(".sr,.skip,dialog,.thumb,[inert]");
         const name = (e) => `${e.tagName}.${e.className?.baseVal ?? e.className} ${e.textContent.slice(0, 16)}`;
         const over = [...document.querySelectorAll("body *")].filter((e) => seen(e) && !e.closest("svg,.rail .track") && e.getBoundingClientRect().right > W + 1).map(name);
-        const small = [...document.querySelectorAll("a,button,select")].filter((e) => seen(e) && e.getBoundingClientRect().height < 43.5 && !e.closest("h1")).map(name);
+        const small = [...document.querySelectorAll("a,button,select,summary")].filter((e) => seen(e) && e.getBoundingClientRect().height < 43.5 && !e.closest("h1")).map(name);
         const lum = (c) => { const v = c.match(/[\d.]+/g).slice(0, 3).map((x) => (x /= 255) <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
         const low = [...document.querySelectorAll("body *")].filter((e) => seen(e) && !e.closest("svg") && [...e.childNodes].some((n) => n.nodeType === 3 && n.data.trim())).filter((e) => {
           const layers = []; // 반투명 배경은 뒤 색과 섞어서 잰다.
@@ -164,9 +169,10 @@ const ok = (c, m) => { if (!c) fails.push(m); };
       return e === document.activeElement && e === document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
     }), "건너뛰기 링크가 포커스를 받고 헤더 위에 표시됨");
     for (let i = 0; i < 20 && !/달리모/.test(await on()); i++) await p.keyboard.press("Tab");
-    await p.keyboard.press("Enter"); await p.waitForURL("**/?project=dallimo");
+    ok(await p.locator("#dallimo .feature-link:focus").count() === 1, "달리모 프로젝트에 키보드로 접근");
+    await p.keyboard.press("Enter"); await p.waitForURL("**/work/dallimo");
     await p.getByRole("heading",{level:1,name:"달리모"}).waitFor();
-    await p.keyboard.press("Enter"); await p.waitForURL("**/dallimo");
+
     for (let i = 0; i < 32 && !/^내 순위 응답 시간을/.test(await on()); i++) await p.keyboard.press("Tab");
     await p.keyboard.press("Enter"); await p.waitForURL("**/dallimo/ranking");
     await p.getByRole("heading", { level: 1, name: /내 순위 응답 시간을/ }).waitFor();
@@ -174,105 +180,49 @@ const ok = (c, m) => { if (!c) fails.push(m); };
 
   const scrollHome = async () => {
     const p = await open(1366, 768, "/", { reducedMotion: "reduce" });
-    const selected = async (slug) => {
-      await p.locator('.home[data-selection="' + slug + '"]').waitFor({timeout:3000});
-      ok(new URL(p.url()).searchParams.get("project") === (slug === "home" ? null : slug), "스크롤 주소 " + slug);
-    };
-    await p.mouse.move(620, 420);
-    await p.mouse.wheel(0, 540);
-    await selected("farmtalk");
-    await p.waitForTimeout(75);
-    await p.mouse.wheel(0, 100);
-    await selected("diary");
-    await p.waitForTimeout(75);
-    await p.mouse.wheel(0, 100);
-    await selected("dallimo");
-    await p.mouse.wheel(0, -120);
-    await selected("diary");
-    await p.waitForTimeout(75);
-    await p.mouse.wheel(0, -120);
-    await selected("farmtalk");
-    await p.waitForTimeout(220);
-    await p.mouse.wheel(0, -480);
-    await selected("home");
-    await p.locator(".dial a").nth(5).click();
-    await selected("haeum");
-    await p.getByRole("link", { name:"프로젝트 자세히 보기" }).click();
-    await p.waitForURL("**/work/haeum");
+    ok(await p.locator(".sculpture img").evaluate(e => e.naturalWidth > 0) && !await p.locator(".play-art").count(),"동작 줄이기에서 정지 이미지 표시");
+    await p.mouse.move(640, 320);
+    await p.mouse.wheel(0, 330);
+    await p.waitForFunction(() => window.scrollY >= 320);
+    ok(await p.evaluate(() => scrollY < 350 && !location.search), "휠 입력을 프로젝트 단위로 가로채지 않음");
+    await p.locator("#diary summary").click();
+    await p.locator("#diary .feature-story a").click();
+    await p.waitForURL("**/work/diary/calendar");
     await p.goBack();
-    await selected("haeum");
-    await p.mouse.wheel(0, 120);
-    await selected("eventory");
-    await p.keyboard.press("End");
-    await selected("nutrition");
-    await p.waitForTimeout(600);
-    await p.mouse.wheel(0, 120);
-    await p.waitForTimeout(200);
-    await selected("nutrition");
+    await p.locator("#diary").waitFor();
+    ok(await p.evaluate(() => scrollY > 0), "홈 스크롤 복원");
     await p.close();
   };
 
-  const posterStories = async () => {
-    const p = await open(1366, 768, "/");
-    await p.getByRole("link", { name:"첫 사례 보기" }).click();
-    await p.waitForURL("**/?project=farmtalk");
-    await p.waitForTimeout(1150);
-    await has(p, "버튼을 누른 순간", "사진에서 사례 열기");
-    const photo = p.locator(".photo");
-    ok(await photo.evaluate(e => e.clientWidth === innerWidth && e.clientHeight === innerHeight), "사진이 화면을 채움");
-    await shot(p, "first-poster");
-    await p.locator(".story-links .explore").click();
-    await p.waitForURL("**/work/farmtalk/motor");
-    await p.goBack();
-    await p.locator(".dial a").nth(5).click();
-    await has(p, "어느 날의 잠일까", "하음의 개발 판단");
-    await p.setViewportSize({width:390,height:844});
-    await p.waitForTimeout(1150);
-    ok(await photo.evaluate(e => e.clientWidth === innerWidth && e.clientHeight === innerHeight), "크기 변경 후에도 사진이 화면을 채움");
-    await shot(p, "mobile-poster");
-    await p.getByRole("link",{name:"소개로 돌아가기"}).click();
-    await p.waitForTimeout(850);
-    ok(await p.locator(".portal").isVisible() && !await photo.count(), "소개 전환 완료");
+  const legacyHome = async () => {
+    const p = await open(390,844,"/?project=dallimo",{ reducedMotion:"reduce" });
+    ok(await p.locator("#dallimo details").evaluate(e => e.open && e.getBoundingClientRect().top < innerHeight), "예전 주소에서 개발 사례 펼치기");
+    await p.locator("#dallimo .feature-story a").click();
+    await p.waitForURL("**/work/dallimo/ranking");
     await p.close();
   };
 
   const touchHome = async () => {
-    const p = await open(390, 844, "/", { hasTouch: true, isMobile: true, reducedMotion: "reduce" });
-    const session = await p.context().newCDPSession(p);
-    async function swipe(x, y, dx, dy) {
-      for (let i = 0; i <= 12; i++) {
-        await session.send("Input.dispatchTouchEvent", {
-          type: i ? "touchMove" : "touchStart", touchPoints: [{ x: x + dx * i, y: y + dy * i }],
-        });
-        await p.waitForTimeout(24);
-      }
-      await session.send("Input.dispatchTouchEvent", { type:"touchEnd", touchPoints:[] });
-      await p.waitForTimeout(550);
-    }
-    await swipe(230, 585, 0, -21);
-    ok(p.url().endsWith("?project=farmtalk"), "모바일에서 위로 밀어 첫 프로젝트 선택");
-    await swipe(326, 460, -19, 0);
-    ok(p.url().endsWith("?project=diary"), "세로 탐색 후 가로로 넘기기");
-    ok(await p.locator(".dial").evaluate(nav => {
-      const box = nav.getBoundingClientRect();
-      return [...nav.querySelectorAll('[data-group="company"] a')].every(link => {
-        const r = link.getBoundingClientRect();
-        return r.left >= box.left - 1 && r.right <= box.right + 1;
-      });
-    }), "모바일에서 두 회사 프로젝트 이름을 함께 표시");
-    await swipe(230, 320, 0, 21);
-    ok(p.url().endsWith("?project=farmtalk"), "가로 탐색 후 아래로 밀어 이전 프로젝트 선택");
+    const p = await open(390,844,"/",{ hasTouch:true, isMobile:true, reducedMotion:"reduce" });
+    await p.locator(".jump").tap();
+    await p.locator("#farmtalk summary").tap();
+    ok(await p.locator("#farmtalk .feature-story a").isVisible(),"모바일에서 첫 사례 펼치기");
+    await p.locator("#farmtalk summary").tap();
+    await p.locator("#diary .feature-link").tap();
+    await p.waitForURL("**/work/diary");
     await p.close();
   };
 
   const wideHome = async () => {
-    const p = await open(2560, 1266, "/", { reducedMotion: "reduce" });
-    const frame = await p.locator(".home").boundingBox();
-    const hero = await p.locator(".headline").boundingBox();
-    const feature = await p.locator(".index-bar").boundingBox();
-    ok(frame.width >= 2560 * 0.85 && hero.width >= 2560 * 0.84 && feature.y + feature.height <= 1266 && feature.y > 900, "대형 화면에서 홈 폭과 대표 작업 위치");
-    ok(await p.locator(".hero-copy .line").evaluateAll(lines => lines.every(e => e.scrollWidth <= e.clientWidth + 1)), "소개 문장 가로 잘림 없음");
-    await shot(p, "wide-home");
+    const p = await open(2560,1266,"/",{ reducedMotion:"reduce" });
+    for(const [width,height] of [[2560,1266],[1366,768],[768,1024],[390,844],[375,667],[320,568]]){
+      await p.setViewportSize({width,height});
+      const jump = await p.locator(".jump").boundingBox();
+      const hero = await p.locator(".hero-copy").boundingBox();
+      ok(jump.y + jump.height <= height && hero.y + hero.height < jump.y, width+"에서 소개와 프로젝트 링크 노출");
+      if(width === 2560) await shot(p,"wide-home");
+    }
+    await p.close();
   };
 
   const examples = async () => {
@@ -302,7 +252,7 @@ const ok = (c, m) => { if (!c) fails.push(m); };
     await click(p, /서울 삭제/);
     ok(await p.locator(".example").getByRole("button",{name:/서울 삭제/}).count() === 0,"해시태그 삭제");
   };
-  const jobs = { posterStories, scrollHome, touchHome, examples, wide: () => walk(1366, 768, "d"), phone: () => walk(390, 844, "m"), html, desktopGallery: () => gallery(1366, 768), mobileGallery: () => gallery(390, 844), keyboard, wideHome };
+  const jobs = { legacyHome, scrollHome, touchHome, examples, wide: () => walk(1366, 768, "d"), phone: () => walk(390, 844, "m"), html, desktopGallery: () => gallery(1366, 768), mobileGallery: () => gallery(390, 844), keyboard, wideHome };
   for (const w of [320, 390, 683, 768, 1024, 1366, 1920]) jobs[`layout${w}`] = () => layout(w);
   const list = Object.entries(jobs);
   await Promise.all(Array.from({ length: 7 }, async () => { for (let j; (j = list.shift()); ) try { await j[1](); } catch (e) { fails.push(`${j[0]} 중단: ${e.message.slice(0, 400)}`); } }));

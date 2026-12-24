@@ -2,16 +2,16 @@
 @font-face{font-family:"Pretendard Variable";src:url(/fonts/PretendardVariable.woff2) format("woff2");font-weight:45 920;font-display:swap}
 :root{
   color-scheme:light;
-  --canvas:#f5f6f8;--surface:#fff;--ink:#181c24;--ink-2:#243044;--soft:#505e70;
-  --line:#d5dbe1;--panel:#edf1f5;--panel-2:#dce6ee;--point:#ba3716;
-  --point-dark:#ffa48c;--deep:#101e31;
+  --canvas:#f7f7f5;--surface:#fff;--ink:#161719;--ink-2:#333537;--soft:#56595d;
+  --line:#d7d7d5;--panel:#edf1f5;--panel-2:#dce6ee;--point:#a83f12;
+  --point-dark:#ff935e;--deep:#101e31;
   --page-gutter:max(clamp(20px,6vw,146px),(100% - 2240px)/2);
   --gut:var(--page-gutter);--ease:cubic-bezier(.16,.9,.24,1);
 }
 :root[data-theme=night]{
   color-scheme:dark;
-  --canvas:#151921;--surface:#1f2530;--ink:#f5f7fb;--ink-2:#dde8f9;--soft:#adbdcf;
-  --line:#394150;--panel:#262e3a;--panel-2:#303e51;--point:#ffa48c;--deep:#1b2e46;
+  --canvas:#0e1012;--surface:#191b1e;--ink:#f4f4f2;--ink-2:#d8d9dc;--soft:#a9adb3;
+  --line:#33363a;--panel:#1c1f22;--panel-2:#2a2d31;--point:#ff935e;--deep:#23262a;
 }
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:clamp(72px,6vw,102px)}
@@ -60,13 +60,13 @@ dialog::backdrop{background:#101214e6}
 
 /* 프로젝트 상세 */
 .room{padding-block:clamp(26px,4.5vw,62px);display:grid;gap:clamp(30px,4vw,54px)}
-.head{display:grid;grid-template-columns:1fr 1fr;gap:18px 5%;align-content:center}
-.work-preview{grid-column:2;grid-row:2/4;align-self:center;position:relative}
+.head{display:grid;grid-template-columns:56% 1fr;gap:clamp(18px,2.4vw,42px) 5%;align-items:center}
+.work-preview{grid-column:1;grid-row:3;align-self:center;position:relative}
 .work-cover{width:100%;height:auto}
 .work-cover[hidden]{display:none}
 .try-button,.actions button{display:inline-flex;align-items:center;justify-content:center;gap:7px;border-radius:8px;background:var(--surface);font-weight:660;min-height:44px;padding:0 14px;font-size:15px}
-.try-button{position:absolute;bottom:16px;right:16px;z-index:1;background:#14213f;color:#fff}
-.try-button:hover{background:#174ebe}
+.try-button{position:absolute;bottom:16px;right:16px;z-index:1;background:#131416;color:#fff}
+.try-button:hover{background:#2a2b2c}
 .try-button[aria-expanded=true]{top:14px;bottom:auto;background:var(--surface);color:var(--ink)}
 .example{padding:clamp(18px,2vw,30px);border-radius:16px;background:var(--panel);font-size:16px}
 .example h2{font-size:22px;min-height:34px;margin-right:86px}
@@ -83,15 +83,18 @@ dialog::backdrop{background:#101214e6}
 .buffer b{color:var(--ink);margin-left:6px}
 .actions button{overflow-wrap:anywhere;max-width:100%}
 
-.work-title{align-self:end}
-.head h1{font-size:clamp(46px,6.8vw,94px);font-weight:865;letter-spacing:-.04em;line-height:1.05}
+.work-title{grid-column:1/-1;display:grid;grid-template-columns:56% 1fr;gap:5%;align-items:end}
+.head h1{font-size:clamp(43px,6.4vw,106px);font-weight:735;letter-spacing:-.04em;line-height:1.05}
 .head p{margin-top:10px;color:var(--soft);font-size:clamp(17px,1.6vw,21px);max-width:38em}
 .work-back{grid-column:1/-1;justify-self:start;font-size:15px;color:var(--point)}
 .project-facts{display:grid;gap:10px}
 .project-facts>div{display:grid;grid-template-columns:4.5em minmax(0,1fr);column-gap:12px;align-items:baseline}
 .project-facts dt{color:var(--soft);font-weight:650}
 .project-facts .links{margin-block:-8px}
-.work-overview{align-self:start}
+.work-overview{gap:0}
+.work-overview>div{grid-template-columns:1fr;gap:4px;border-top:1px solid var(--line);padding-block:clamp(10px,1.1vw,20px)}
+.work-overview dt{font-size:14px;font-weight:500}
+.work-overview dd{font-size:clamp(16px,1.32vw,24px)}
 .work-overview dd{font-weight:600}
 .contributions>h2,.project-cases>h2,.gallery h2,.about>h2{font-size:clamp(23px,2.3vw,30px);margin-bottom:14px}
 .contribution-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px clamp(16px,3vw,30px)}
@@ -153,7 +156,7 @@ dialog::backdrop{background:#101214e6}
 /* 이력 */
 .resume{max-width:1520px;padding-block:clamp(28px,5vw,72px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,4vw,54px) clamp(24px,5vw,78px);align-items:start}.resume>header{grid-column:1/-1;display:grid;grid-template-columns:1fr 45%;align-items:end}
 .resume .page-heading p{align-self:start}
-.profile-cover{grid-column:2;grid-row:1/3;object-fit:cover;width:100%;height:clamp(150px,16vw,245px);border-radius:14px}.resume>div{display:grid;gap:clamp(28px,4vw,54px)}.resume h2{font-size:20px;font-weight:750;letter-spacing:-.02em;padding-bottom:10px;margin-bottom:14px;border-bottom:1px solid var(--line)}.entry+.entry{margin-top:22px}.entry h3{font-size:22px;font-weight:750;letter-spacing:-.05em}.entry p{margin-top:4px;max-width:36em}
+.profile-cover{grid-column:2;grid-row:1/3;justify-self:end;width:clamp(150px,19vw,320px);height:auto}.resume>div{display:grid;gap:clamp(28px,4vw,54px)}.resume h2{font-size:20px;font-weight:750;letter-spacing:-.02em;padding-bottom:10px;margin-bottom:14px;border-bottom:1px solid var(--line)}.entry+.entry{margin-top:22px}.entry h3{font-size:22px;font-weight:750;letter-spacing:-.05em}.entry p{margin-top:4px;max-width:36em}
 .skills{display:grid;gap:14px}.skills div{display:grid;grid-template-columns:3.600em minmax(0,1fr);align-items:baseline}.skills dt{color:var(--soft)}.skills :is(b,span){display:block}.skills b{font-size:18px;font-weight:700;letter-spacing:-.03em;line-height:1.45}.skills span{font-size:16px;color:var(--soft)}
 .records{display:grid;gap:9px}.records li{display:grid;grid-template-columns:3em minmax(0,1fr) auto;gap:0 12px;align-items:baseline;font-size:16px;line-height:1.5}.records li>span{color:var(--soft)}.records b{font-weight:700}
 .plain{padding:18vh var(--gut);min-height:70vh}.plain h1{font-size:clamp(32px,4vw,56px)}.plain p{margin:14px 0}
@@ -161,7 +164,9 @@ dialog::backdrop{background:#101214e6}
 .proof{display:grid;gap:14px;margin-top:20px}
 
 @media(max-width:799px){
-  .head,.habits ul,.resume{grid-template-columns:minmax(0,1fr)}
+  .head,.habits ul,.resume,.work-title{grid-template-columns:minmax(0,1fr)}
+  .work-title{gap:0}
+  .work-overview>div{grid-template-columns:4.5em 1fr;gap:8px}
   .work-preview{grid-column:auto;grid-row:auto}
 }
 @media(max-width:560px){

@@ -55,5 +55,3 @@ const stories: Record<string, { note: string; lines: [string, string]; decision:
 export const projects = MENU.map(project => ({
   ...project, ...stories[project.slug],
 }));
-export const fromIndex = (n: number) => (n + projects.length) % projects.length;
-export const projectUrl = (n: number) => n < 0 ? "/" : "/?project=" + projects[fromIndex(n)].slug;

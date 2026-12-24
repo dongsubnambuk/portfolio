@@ -8,7 +8,6 @@ import { site } from "./data/site";
 import "@fontsource-variable/manrope";
 import "./styles.css";
 import "./studio.css";
-// 뒤로 가기에서 스크롤 복원 전에 홈의 각 지점 높이가 정해져 있어야 한다.
 import "./routes/atlas.css";
 
 export const links = () => [
@@ -22,11 +21,11 @@ export function Layout({ children }: { children: ReactNode }) {
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <meta name="theme-color" content="#f5f6f8" suppressHydrationWarning />
+        <meta name="theme-color" content="#f7f7f5" suppressHydrationWarning />
         <script dangerouslySetInnerHTML={{ __html: `try {
-          if (localStorage.getItem("theme") === "night") {
+          if (localStorage.getItem("theme") !== "day") {
             document.documentElement.dataset.theme = "night";
-            document.querySelector('meta[name="theme-color"]').content = "#151921";
+            document.querySelector('meta[name="theme-color"]').content = "#0e1012";
           }
         } catch {}` }} />
         <Meta />
@@ -45,11 +44,11 @@ export default function App() {
   const { pathname } = useLocation();
   const first = useRef(true);
   const dialog = useRef<HTMLDialogElement>(null);
-  const [dark, setDark] = useState(false);
+  const [dark, setDark] = useState(true);
   useEffect(() => { setDark(document.documentElement.dataset.theme === "night"); }, []);
   const search = () => dialog.current?.showModal();
   useEffect(() => {
-    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", pathname === "/" ? "#ff542e" : dark ? "#151921" : "#f5f6f8");
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", pathname === "/" ? "#0a0b0d" : dark ? "#0e1012" : "#f7f7f5");
   }, [dark,pathname]);
   const toggleTheme = () => {
     const theme = dark ? "day" : "night";
@@ -61,7 +60,7 @@ export default function App() {
   // 화면을 옮기면 새 제목으로 포커스를 보내 현재 위치를 알린다.
   useEffect(() => {
     if (first.current) { first.current = false; return; }
-    if (!location.hash) document.querySelector<HTMLElement>("h1:not([inert] h1)")?.focus({ preventScroll: true });
+    if (!location.hash) document.querySelector<HTMLElement>("h1")?.focus({ preventScroll: true });
   }, [pathname]);
 
   const out = <><a href={site.github} target="_blank" rel="noreferrer">GitHub<span className="sr"> 새 창</span></a><a href={site.blog} target="_blank" rel="noreferrer">블로그<span className="sr"> 새 창</span></a></>;
@@ -70,6 +69,9 @@ export default function App() {
       <a className="skip" href="#main">본문으로 건너뛰기</a>
       <header className="top" data-home={pathname === "/"}>
         <Link className="brand" aria-label="서동섭 홈" to="/" viewTransition>
+          <svg className="mark" viewBox="0 0 40 40" width="34" height="34" fill="none" stroke="currentColor" strokeWidth="3" aria-hidden>
+            <path d="M20 14C34 14 44 22 35 30S14 26 8 16 9 1 18 4 28 18 24 28 12 40 6 33 6 14 20 14Z"/>
+          </svg>
           <span>서동섭</span><span className="role">웹·앱 개발자</span>
         </Link>
         <nav aria-label="메뉴">
@@ -85,10 +87,10 @@ export default function App() {
       </header>
       <Finder dialog={dialog} />
       <Outlet />
-      {pathname !== "/" && <footer className="end">
-        <p>{site.name}</p>
+      <footer className="end">
+        <Link to="/profile" viewTransition>{site.name} 이력 <ArrowUpRight size={16}/></Link>
         <p className="out">{out}</p>
-      </footer>}
+      </footer>
     </MotionConfig>
   );
 }

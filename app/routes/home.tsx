@@ -29,8 +29,10 @@ export default function Home() {
           <span className="title-line"><span>{site.name}</span></span>
           <span className="title-line title-role" lang="en"><span>Front<svg aria-hidden viewBox="0 0 80 40" fill="none">
             {Array.from({ length: 7 }, (_, i) =>
-              <path key={i} d={`M0 ${i*4+8} C34 ${i*4+8} 46 ${32-i*4} 80 ${32-i*4}`} stroke="currentColor" strokeWidth="2.6" pathLength="1" />)}
-          </svg>end <em>Developer</em></span></span>
+              <path key={i} d={`M0 ${i*4+8} C34 ${i*4+8} 46 ${32-i*4} 80 ${32-i*4}`} stroke="currentColor" strokeWidth="2.6" pathLength="1"
+                style={{animationDelay: (1390 + i*30) + "ms"}} />)}
+          </svg>end</span></span>
+          <span className="title-line title-developer" lang="en"><span>Developer</span></span>
         </h1>
         <p className="hero-copy">{site.intro}</p>
         <a href="#projects" className="jump" onClick={e => {

@@ -51,9 +51,10 @@
   .arrival-name span{animation:arrival-sign var(--run) both}
   .arrival-name span+span{animation-name:arrival-last}
   html[data-arrival] .code-travel{animation:arrival-surface var(--run) both}
-  html[data-arrival] .title-line>span{animation-delay:1.3s}
-  html[data-arrival] .title-line+.title-line>span{animation-delay:1.38s}
-  html[data-arrival] .title-role path{stroke-dasharray:1;animation:arrival-draw .55s 1.48s var(--ease) both}
+  html[data-arrival] .title-line>span{animation-delay:1.23s}
+  html[data-arrival] .title-role>span{animation-delay:1.34s}
+  html[data-arrival] .title-developer>span{animation-delay:1.45s}
+  html[data-arrival] .title-role path{stroke-dasharray:1;animation:arrival-draw .44s var(--ease) both}
   html[data-arrival] :is(.hero-copy,.jump,.art-tools,.top[data-home=true]){
     animation:arrival-copy .48s 1.48s var(--ease) both;
   }

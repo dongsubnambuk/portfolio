@@ -1,19 +1,24 @@
 :root{--masthead:clamp(70px,5.6vw,94px)}
 .opening{
   position:relative;isolation:isolate;display:grid;grid-template-columns:54% 46%;align-items:center;overflow:clip;
-  min-height:calc(clamp(550px,76svh,990px) - var(--masthead));padding:0 var(--page-gutter) clamp(24px,4svh,60px);
+  min-height:calc(clamp(590px,94svh,1380px) - var(--masthead));padding:0 var(--page-gutter) clamp(24px,4svh,60px);
   color:var(--ink);background:var(--canvas);
 }
-.intro{padding-block:clamp(30px,5svh,72px)}
-.intro h1{width:fit-content;letter-spacing:-.04em;font-size:clamp(92px,min(10.4vw,18svh),190px);font-weight:770;line-height:1.12}
+.intro{padding-block:clamp(24px,3.2svh,64px)}
+.intro h1{width:fit-content;letter-spacing:-.04em;font-size:clamp(88px,min(10.4vw,18svh),238px);font-weight:770;line-height:1.08}
 .title-line{display:block;overflow:clip;padding:.04em .08em .04em 0}
 .title-line>span{display:block;width:fit-content}
 .title-line:first-child{margin-left:-.035em}
-.title-role{margin-top:.24em;font:720 clamp(32px,3.85vw,74px)/1.24 "Manrope Variable",sans-serif;letter-spacing:-.05em;white-space:nowrap;padding-bottom:.14em;padding-right:.64em;margin-right:-.64em}
-.title-role em{font-style:normal;font-weight:410;color:var(--ink-2)}
-.title-role svg{display:inline-block;color:var(--signal);width:.65em;margin:0 .035em;vertical-align:.14em;overflow:visible}
-.hero-copy{max-width:23em;margin-top:16px;color:var(--soft);line-height:1.63;font-size:clamp(18px,1.42vw,25px);text-wrap:balance}
-.sculpture{position:absolute;z-index:-1;width:min(42vw,60svh,822px);aspect-ratio:1;top:48%;left:73%;translate:-50% -50%;pointer-events:none}
+.title-role,.title-developer{
+  width:max-content;margin-left:-.063em;white-space:nowrap;
+  font:720 clamp(70px,min(9.25vw,16svh),215px)/.99 "Manrope Variable",sans-serif;
+  letter-spacing:-.059em;padding:0 .08em .24em 0;margin-bottom:-.24em
+}
+.title-role{margin-top:.14em}
+.title-role svg{display:inline-block;color:var(--signal);width:.73em;margin:0 .025em;vertical-align:.1em;overflow:visible}
+.title-developer{font-weight:395;letter-spacing:-.06em;color:var(--ink-2)}
+.hero-copy{max-width:23em;margin-top:clamp(26px,4svh,65px);color:var(--soft);line-height:1.63;font-size:clamp(18px,1.42vw,25px);text-wrap:balance}
+.sculpture{position:absolute;z-index:-1;width:min(46vw,70svh,980px);aspect-ratio:1;top:48%;left:74%;translate:-50% -50%;pointer-events:none}
 .code-travel,.code-turn,.sculpture img,.sculpture canvas{width:100%;height:100%;position:absolute;inset:0}
 .sculpture img{z-index:1}
 .sculpture[data-live=true] img{opacity:0;transition:opacity .32s ease-out}
@@ -53,8 +58,9 @@
   .opening{grid-template-columns:1fr;grid-template-rows:auto auto;padding-bottom:22px;min-height:0}
   .intro{padding:clamp(20px,4svh,52px) 0 0}
   .intro h1{font-size:clamp(74px,18vw,110px)}
-  .title-role{font-size:clamp(24px,8.3vw,48px);margin-top:.35em}
-  .hero-copy{font-size:clamp(17px,3.7vw,21px);max-width:23em;margin-top:12px}
+  .title-role,.title-developer{font-size:min(17.5vw,11svh,104px)}
+  .title-role{margin-top:.18em}
+  .hero-copy{font-size:clamp(17px,3.7vw,21px);max-width:23em;margin-top:clamp(22px,3.5svh,38px)}
   .sculpture{position:relative;top:auto;left:auto;translate:0 0;justify-self:center;width:min(72vw,35svh,330px);margin-block:0 15px}
   .art-tools{bottom:3px}
   .jump{margin-top:20px}
@@ -75,9 +81,15 @@
   html[data-arrival] .title-line>span{animation:set-type .57s cubic-bezier(.22,.72,.18,1) both}
   @keyframes set-type{from{transform:translate3d(-.08em,110%,0) skewY(3deg);opacity:0}to{transform:none;opacity:1}}
   @supports (animation-timeline:view()){
-    .opening{view-timeline:--intro block;view-timeline-inset:0}
-    .title-role em{display:inline-block;animation:type-drift linear both;animation-timeline:--intro;animation-range:exit 15% exit 65%}
-    @keyframes type-drift{to{transform:translateX(10%)}}
+    .opening{view-timeline:--intro block;view-timeline-inset:var(--masthead) 0}
+    .title-role,.title-developer{
+      animation:type-drift linear both;animation-timeline:--intro;animation-range:exit 0% exit 40%;
+    }
+    .title-developer{animation-name:type-counter;animation-range:exit 0% exit 51%}
+    @keyframes type-drift{to{translate:max(-3.6vw,-9%) 0}}
+    @keyframes type-counter{to{translate:min(5vw,13%) 0}}
+    .collection-title h2{animation:type-tighten linear both;animation-timeline:view();animation-range:entry 0% cover 36%}
+    @keyframes type-tighten{from{letter-spacing:.075em}}
     .collection-title{view-timeline:--heading block}
     .collection-title sup{animation:type-join linear both;animation-timeline:--heading;animation-range:entry 0% cover 38%}
     @keyframes type-join{from{transform:translateX(1.2em)}}

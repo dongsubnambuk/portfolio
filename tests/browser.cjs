@@ -87,7 +87,7 @@ const ok = (c, m) => { if (!c) fails.push(m); };
     }
     await click(p,"모션 재생");
     await p.evaluate(()=>scrollTo(0,120));
-    ok(await p.locator(".title-line").evaluateAll(lines => lines.every(e=>getComputedStyle(e).transform==="none")), tag+" 스크롤 중 이름 고정");
+    ok(await p.locator(".title-line:first-child").evaluate(e=>getComputedStyle(e).translate==="none" && getComputedStyle(e).transform==="none"), tag+" 스크롤 중 이름 고정");
     await p.evaluate(()=>scrollTo(0,0));
     await click(p, "검색");
     const search = p.getByRole("searchbox");
@@ -236,8 +236,8 @@ const ok = (c, m) => { if (!c) fails.push(m); };
     await p.mouse.move(640, 320);
     await p.mouse.wheel(0, 330);
     await p.waitForFunction(() => window.scrollY >= 320);
-    ok(await p.locator(".title-line,.code-travel,.code-turn,.sculpture img,.collection-title h2>span").evaluateAll(nodes =>
-      nodes.every(e=>getComputedStyle(e).transform==="none")), "동작 줄이기에서 스크롤 효과 생략");
+    ok(await p.locator(".title-line,.code-travel,.code-turn,.sculpture img,.collection-title h2,.collection-title sup").evaluateAll(nodes =>
+      nodes.every(e=>getComputedStyle(e).transform==="none" && getComputedStyle(e).translate==="none")), "동작 줄이기에서 스크롤 효과 생략");
     ok(await p.evaluate(() => scrollY < 350 && !location.search), "휠 입력을 프로젝트 단위로 가로채지 않음");
     await p.locator("#diary .project-description").click();
     await p.waitForURL("**/work/diary");
@@ -271,6 +271,14 @@ const ok = (c, m) => { if (!c) fails.push(m); };
       await p.setViewportSize({width,height});
       const jump = await p.locator(".jump").boundingBox();
       const hero = await p.locator(".hero-copy").boundingBox();
+        const lockup = await p.evaluate(() => {
+          const [name, role, developer] = [...document.querySelectorAll(".title-line>span")].map(e=>e.getBoundingClientRect());
+          const art = document.querySelector(".sculpture").getBoundingClientRect();
+          return role.top >= name.bottom && developer.top >= role.bottom - 1 &&
+            Math.max(role.right, developer.right) <= (innerWidth > 800 ? art.left : innerWidth) &&
+            developer.bottom < document.querySelector(".hero-copy").getBoundingClientRect().top;
+        });
+        ok(lockup, width+"에서 이름과 직무 두 줄, 심벌과 소개 간격 확보");
       ok(jump.y + jump.height <= height && hero.y + hero.height < jump.y, width+"에서 소개와 프로젝트 링크 노출");
       if(width === 2560) await shot(p,"wide-home");
     }

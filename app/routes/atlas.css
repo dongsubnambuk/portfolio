@@ -151,9 +151,13 @@
 /* The opening moves apart as the two words of the case heading come together.
    Position and timing come from the native scroll offset, including reverse scroll. */
 @media(prefers-reduced-motion:no-preference){
-  .title-line>span{animation:set-type .78s var(--ease) both}
+  .title-line>span{animation:set-type .69s cubic-bezier(.22,.72,.18,1) both}
   .title-line+.title-line>span{animation-delay:.09s}
-  @keyframes set-type{from{transform:translateY(108%) skewY(4deg)}}
+  @keyframes set-type{
+    from{transform:translate3d(-.1em,115%,0) skewY(3deg);opacity:0}
+    44%{opacity:1}
+    to{transform:none;opacity:1}
+  }
   .feature:has(:is(summary,.feature-link):is(:hover,:focus-visible)) .trace{animation:signal .58s ease-out}
   @keyframes signal{from{stroke-dasharray:320;stroke-dashoffset:320}to{stroke-dasharray:320;stroke-dashoffset:0}}
   .feature [open] .feature-story{animation:read-case .3s var(--ease)}

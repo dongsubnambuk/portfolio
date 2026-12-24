@@ -1,6 +1,7 @@
 import {
   ExtrudeGeometry, Group, Mesh, OrthographicCamera, Scene, ShaderMaterial, Shape, WebGLRenderer
 } from "three";
+import { gsap } from "gsap";
 import { extent, glyphs, plates, pose } from "./code-shape";
 
 const vertex = `
@@ -15,7 +16,7 @@ const vertex = `
 
 // Broad studio reflections on the two faces, narrow strip lights on the bevels.
 const fragment = `
-  uniform float time, layer;
+  uniform float time, layer, strip;
   uniform bool accent, showGrid;
   varying vec3 p, n, localNormal;
   float band(float x, float width) { return exp(-x*x*width); }
@@ -62,6 +63,12 @@ const fragment = `
           color *= 1.-.62*(1.-smoothstep(.06,.2,ticks));
       }
     }
+    // The strip light returns across the bevels as the five plates close.
+    if (strip > -6. && !showGrid) {
+      float d = p.x - .36*p.y - strip + .16*r.x;
+      float reflection = .22*band(d,1.9) + .52*band(d,32.);
+      color += reflection*(.36+edge)*(accent ? vec3(1.,.62,.29) : vec3(.75,.9,1.));
+    }
     if (showGrid) {
       vec2 uv = abs(localNormal.z) > .5 ? p.xy : vec2(p.x+p.y*.72,p.z);
       float line = grid(uv*4.);
@@ -80,7 +87,8 @@ export function createCodeModel(canvas: HTMLCanvasElement) {
   const camera = new OrthographicCamera(-extent,extent,extent,-extent,.1,30);
   camera.position.z = 10;
   const model = new Group();
-  const uniforms = { time:{value:0}, showGrid:{value:false} };
+  const uniforms = { time:{value:0}, showGrid:{value:false}, strip:{value:-6} };
+  const layers = plates.map(() => [] as Mesh[]);
   glyphs.forEach((points,index) => {
     const shape = new Shape();
     shape.moveTo(...points[0]);
@@ -95,10 +103,28 @@ export function createCodeModel(canvas: HTMLCanvasElement) {
         vertexShader:vertex, fragmentShader:fragment,
         uniforms:{...uniforms, layer:{value:layer}, accent:{value:index===1}},
       });
-      model.add(new Mesh(geometry,material));
+      const mesh = new Mesh(geometry,material);
+      layers[layer].push(mesh);
+      model.add(mesh);
     });
   });
   scene.add(model);
+  const tilt = { x:0, y:0 };
+  let landing: gsap.core.Timeline | undefined;
+  // Drive GSAP from the renderer's clock so pausing, scrolling and background
+  // tabs also pause the one-off reveal. The first pose matches the SVG exactly.
+  function land() {
+    landing = gsap.timeline({paused:true})
+      .to(tilt, {x:-.12, y:-.21, duration:.32, ease:"sine.inOut"}, 0)
+      .to(tilt, {x:0, y:0, duration:.78, ease:"power2.inOut"}, .32)
+      .fromTo(uniforms.strip, {value:6}, {value:-6, duration:.84, ease:"sine.inOut"}, .14);
+    for (const [index,meshes] of layers.entries()) {
+      if (!index) continue;
+      const positions = meshes.map(mesh => mesh.position);
+      landing.to(positions, {z:-index*.14, duration:.3, ease:"sine.inOut"}, index*.018)
+        .to(positions, {z:0, duration:.52, ease:"power2.inOut"}, .31+index*.026);
+    }
+  }
   let playing = false, inView = true, frame = 0, last = 0, phase = 0, elapsed = 0;
   let px = 0, py = 0, x = 0, y = 0;
   let resume = 0;
@@ -106,6 +132,13 @@ export function createCodeModel(canvas: HTMLCanvasElement) {
     const dt = last ? Math.min((now-last)*.001,.05) : 0;
     last = now;
     elapsed += dt;
+    if (landing) {
+      landing.time(landing.time()+dt);
+      if (landing.progress() === 1) {
+        landing.kill();
+        landing = undefined;
+      }
+    }
     const ramp = Math.min(1,elapsed / .95);
     const speed = ramp*ramp*(3-2*ramp);
     phase += dt*(.65 + .35*speed);
@@ -113,14 +146,14 @@ export function createCodeModel(canvas: HTMLCanvasElement) {
     x += (px - x) * follow;
     y += (py - y) * follow;
     const t = phase*.5;
-    model.rotation.set(pose.x + .1*Math.sin(t) + y*.14,
-      pose.y + .09*Math.sin(.77*t) + x*.12, pose.z - .065*Math.sin(.8*t));
+    model.rotation.set(pose.x + tilt.x + .1*Math.sin(t) + y*.14,
+      pose.y + tilt.y + .09*Math.sin(.77*t) + x*.12, pose.z - .065*Math.sin(.8*t));
     model.position.y = .09*Math.sin(1.18*t);
     uniforms.time.value = phase;
     renderer.render(scene,camera);
   }
   function loop(now: number) {
-    if (now-last >= 1000/30 - 1) draw(now);
+    if (now-last >= 1000/(landing ? 60 : 30) - 1) draw(now);
     frame = requestAnimationFrame(loop);
   }
   function sync(){
@@ -155,6 +188,7 @@ export function createCodeModel(canvas: HTMLCanvasElement) {
   window.addEventListener("scroll",scroll,{ passive:true });
   resize();
   return {
+    land,
     play(value:boolean) {
       if (playing === value) return;
       playing = value;
@@ -166,6 +200,7 @@ export function createCodeModel(canvas: HTMLCanvasElement) {
       renderer.render(scene,camera);
     },
     dispose() {
+      landing?.kill();
       clearTimeout(resume);
       cancelAnimationFrame(frame);
       size.disconnect();

@@ -1,6 +1,9 @@
 .arrival{display:none}
 @media(prefers-reduced-motion:no-preference){
-  html[data-arrival]{overflow-anchor:none;--run:2.08s;--glide:cubic-bezier(.43,0,.32,1)}
+  html[data-arrival]{
+    overflow-anchor:none;--run:2.08s;
+    --sweep:.78s .96s cubic-bezier(.38,.08,.46,1) both;
+  }
   html[data-arrival] .arrival{
     position:fixed;inset:0;z-index:50;overflow:clip;
     display:grid;place-items:center;isolation:isolate;user-select:none;
@@ -9,7 +12,7 @@
   .arrival::before{content:"";position:absolute;inset:0;background:#07090c;animation:arrival-fade var(--run) both}
   .arrival-graphic{
     position:absolute;width:min(88svh,92vw,1150px);aspect-ratio:1;
-    animation:arrival-land var(--run) both,arrival-thread calc(var(--run)*.74) linear both;
+    animation:arrival-focus 1s var(--ease) both,arrival-handoff .14s 1.6s both;
   }
   .arrival-graphic svg{width:100%;height:100%}
   /* One spin spans both materials and continues beyond the position change. */
@@ -18,8 +21,25 @@
   }
   .sculpture[data-paused=true] .code-turn[data-continue]{animation-play-state:paused}
   @keyframes code-turn{from{transform:rotate(-31deg)}to{transform:rotate(0deg)}}
-  .arrival-graphic path{
+  .arrival-wires path{
     stroke-dasharray:1;animation:arrival-draw .85s cubic-bezier(.42,.01,.13,1) both;
+  }
+  /* The cuts share the slash's slope and rotate with the two aligned surfaces. */
+  .arrival-wires{animation:arrival-thread var(--sweep)}
+  .arrival-glint{transform-box:view-box;animation:arrival-glint var(--sweep)}
+  .arrival-metal{animation:arrival-metal var(--sweep)}
+  @keyframes arrival-handoff{from{opacity:1}to{opacity:0}}
+  @keyframes arrival-thread{
+    from{clip-path:polygon(0 0,100% 0,100% 100%,-36% 100%)}
+    to{clip-path:polygon(152% 0,100% 0,100% 100%,116% 100%)}
+  }
+  @keyframes arrival-metal{
+    from{clip-path:polygon(0 0,0 0,-36% 100%,0 100%)}
+    to{clip-path:polygon(0 0,152% 0,116% 100%,0 100%)}
+  }
+  @keyframes arrival-glint{
+    from{transform:translateX(-16%)}
+    to{transform:translateX(136%)}
   }
   .arrival-name{
     position:relative;display:flex;gap:.22em;overflow:clip;
@@ -30,19 +50,18 @@
   .arrival-name span{animation:arrival-sign var(--run) both}
   .arrival-name span+span{animation-name:arrival-last}
   html[data-arrival] .code-travel{animation:arrival-surface var(--run) both}
-  html[data-arrival] .title-line>span{animation-delay:1.25s}
-  html[data-arrival] .title-line+.title-line>span{animation-delay:1.33s}
-  html[data-arrival] :is(.hero-copy,.stack,.jump,.art-tools,.top[data-home=true]){animation:arrival-copy .52s 1.53s var(--ease) both}
-  @keyframes arrival-stage{0%,99.9%{visibility:visible}100%{visibility:hidden}}
-  @keyframes arrival-fade{0%,54%{opacity:1}75%,100%{opacity:0}}
-  @keyframes arrival-draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
-  @keyframes arrival-thread{
-    0%{scale:.72;animation-timing-function:var(--ease)}
-    49%{opacity:1}
-    66%{scale:1;opacity:.7}
-    76%{opacity:.76;animation-timing-function:ease-in-out}
-    100%{opacity:0}
+  html[data-arrival] .title-line>span{animation-delay:1.3s}
+  html[data-arrival] .title-line+.title-line>span{animation-delay:1.38s}
+  html[data-arrival] :is(.hero-copy,.stack,.jump,.art-tools,.top[data-home=true]){
+    animation:arrival-copy .48s 1.48s var(--ease) both;
   }
+  html[data-arrival] .top[data-home=true]{--entry-offset:-14px}
+  html[data-arrival] .stack{animation-delay:1.54s}
+  html[data-arrival] :is(.jump,.art-tools){animation-delay:1.59s}
+  @keyframes arrival-stage{0%,99.9%{visibility:visible}100%{visibility:hidden}}
+  @keyframes arrival-fade{0%,44%{opacity:1}54%,100%{opacity:0}}
+  @keyframes arrival-draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+  @keyframes arrival-focus{from{scale:.72}to{scale:1}}
   @keyframes arrival-name{
     0%,25%{transform:scale(1.08)}
     62%{transform:none}
@@ -50,21 +69,17 @@
   }
   @keyframes arrival-sign{
     0%,17%{transform:translateY(112%)}
-    39%,55%{transform:none}
-    69%,100%{transform:translateY(-112%)}
+    39%,49%{transform:none;opacity:1;animation-timing-function:cubic-bezier(.54,0,.38,1)}
+    63%,100%{transform:translate(4%,-112%);opacity:0}
   }
   @keyframes arrival-last{
     0%,21%{transform:translateY(-112%)}
-    43%,55%{transform:none}
-    69%,100%{transform:translateY(112%)}
-  }
-  @keyframes arrival-land{
-    0%,48%{transform:translate3d(0,0,0) scale(1);animation-timing-function:var(--glide)}
-    100%{transform:translate3d(var(--dx,0px),var(--dy,0px),0) scale(var(--ratio,1))}
+    43%,49%{transform:none;opacity:1;animation-timing-function:cubic-bezier(.54,0,.38,1)}
+    63%,100%{transform:translate(-10%,112%);opacity:0}
   }
   @keyframes arrival-surface{
-    0%,48%{transform:translate3d(var(--dx,0px),var(--dy,0px),0) scale(var(--ratio,1));animation-timing-function:var(--glide)}
-    100%{transform:translate3d(0,0,0) scale(1)}
+    0%,76%{opacity:0}
+    78%,100%{opacity:1}
   }
-  @keyframes arrival-copy{from{transform:translateY(14px);opacity:0}}
+  @keyframes arrival-copy{from{transform:translateY(var(--entry-offset,14px));opacity:0}}
 }

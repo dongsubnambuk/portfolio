@@ -48,10 +48,11 @@ export function CodeMark(){
     if (!scene) return;
     const play = () => scene.play(!paused);
     if (document.documentElement.dataset.arrival !== "active") return play();
-    document.addEventListener("arrival-live",play,{once:true});
+    const land = () => { scene.land(); play(); };
+    document.addEventListener("arrival-live",land,{once:true});
     document.addEventListener("arrival-end",play,{once:true});
     return () => {
-      document.removeEventListener("arrival-live",play);
+      document.removeEventListener("arrival-live",land);
       document.removeEventListener("arrival-end",play);
     };
   },[scene,paused]);

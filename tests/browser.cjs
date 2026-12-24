@@ -282,6 +282,12 @@ const ok = (c, m) => { if (!c) fails.push(m); };
   };
   const arrival = async (p) => {
     await p.addInitScript(() => {
+      window.addEventListener("animationstart",event => {
+        if(event.animationName !== "arrival-handoff") return;
+        const wire = document.querySelector(".arrival-graphic").getBoundingClientRect();
+        const metal = document.querySelector(".code-travel").getBoundingClientRect();
+        window.handoffShift = Math.max(...["x","y","width","height"].map(key=>Math.abs(wire[key]-metal[key])));
+      },true);
       window.addEventListener("animationend",event => {
         if(event.animationName !== "arrival-stage") return;
         const travel = document.querySelector(".code-travel");
@@ -295,6 +301,10 @@ const ok = (c, m) => { if (!c) fails.push(m); };
         const before = travel.getBoundingClientRect();
         requestAnimationFrame(() => {
           const after = travel.getBoundingClientRect();
+          window.titleSettled = [...document.querySelectorAll(".title-line>span")].every(node => {
+            const style = getComputedStyle(node);
+            return style.opacity === "1" && (style.transform === "none" || new DOMMatrix(style.transform).isIdentity);
+          });
           window.landingShift = Math.max(...["x","y","width","height"].map(key=>Math.abs(before[key]-after[key])));
           setTimeout(() => {
             window.continuousTurn = !!turn && rotor.getAnimations().includes(turn)
@@ -310,6 +320,8 @@ const ok = (c, m) => { if (!c) fails.push(m); };
     ok(await visit("/"),"첫 방문에서 오프닝 재생");
     await p.locator(".arrival").waitFor({state:"hidden",timeout:5000});
     await p.waitForFunction(()=>window.continuousTurn !== undefined,null,{timeout:2000});
+    ok(await p.evaluate(()=>window.handoffShift < 1),"윤곽선과 금속 심벌의 전환 위치 일치");
+    ok(await p.evaluate(()=>window.titleSettled),"오프닝 종료 후 제목 등장 효과가 반복되지 않음");
     ok(await p.evaluate(()=>window.landingShift < 1),"오프닝 전환 시 코드 심벌 위치와 크기 유지");
     ok(await p.evaluate(()=>window.continuousTurn),"오프닝이 끝나도 같은 회전이 끊기지 않고 이어짐");
     const reloadIntro = async (scenario) => {

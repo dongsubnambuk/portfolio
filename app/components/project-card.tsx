@@ -1,6 +1,5 @@
 import { Link, useLocation } from "react-router";
 import { ArrowUpRight } from "lucide-react";
-import { stories } from "../data/atlas";
 import type { MENU } from "../data/menu";
 
 export type Entry = typeof MENU[number];
@@ -19,7 +18,7 @@ export function ProjectCard({ project: p, home = false }: { project: Entry; home
         <ArrowUpRight size={21} aria-hidden />
       </div>
       <p className="project-description">{p.description}</p>
-      <p className="card-story">{stories[p.slug].headline}</p>
+      <p className="card-story">{p.scope}</p>
     </Link>
   );
 }

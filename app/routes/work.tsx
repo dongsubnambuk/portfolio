@@ -2,7 +2,6 @@ import type { Route } from "./+types/work";
 import { CaseView } from "../components/case-view";
 import { NotFound } from "../components/not-found";
 import { WorkView } from "../components/work-view";
-import { stories } from "../data/atlas";
 import { legacyTryProjects } from "../data/menu";
 import { findNote, findProject, pageMeta } from "../data/site";
 
@@ -26,9 +25,8 @@ export default function Work({ params }: Route.ComponentProps) {
   const match = find(params);
   if (!match) return <NotFound />;
   const { project, note } = match;
-  // Previously shared summary links should open the same complete story.
-  if (note && !("summary" in note && note.slug === stories[project.slug].note)) {
+  if (note && !("summary" in note)) {
     return <CaseView project={project} note={note} />;
   }
-  return <WorkView key={project.slug} slug={project.slug} />;
+  return <WorkView key={project.slug} slug={project.slug} chapter={note?.slug} />;
 }

@@ -7,18 +7,32 @@ it("홈의 모든 프로젝트와 해당 개발 사례가 연결된다", () => {
   expect(projects).toHaveLength(site.projects.length);
   expect(new Set(projects.map(p => p.slug))).toEqual(new Set(site.projects.map(p => p.slug)));
   for (const project of projects) {
-    expect(project.headline.trim().length > 0).toBe(true);
-    expect(site.notes.some(n => n.project === project.slug && n.slug === project.note)).toBe(true);
-    for (const part of [project.topic, project.problem, project.cause, project.strategy]) {
+    if ("chapters" in project) {
+      const ids = project.chapters.map(c => c.id);
+      expect(new Set(ids).size).toBe(ids.length);
+      expect(ids).toEqual(expect.arrayContaining(project.slug === "farmtalk"
+        ? ["release", "alerts", "motor", "speech", "global"]
+        : ["embed", "refresh", "voice", "calendar", "feed", "export"]));
+      for (const chapter of project.chapters) {
+        expect(chapter.headline && chapter.topic && chapter.context).toBeTruthy();
+        expect(chapter.steps.length).toBeGreaterThan(0);
+        for (const [label, detail] of chapter.steps) expect(label && detail).toBeTruthy();
+      }
+      continue;
+    }
+    const story = project.story;
+    expect(story.headline.trim().length > 0).toBe(true);
+    expect(site.notes.some(n => n.project === project.slug && n.slug === story.note)).toBe(true);
+    for (const part of [story.topic, story.problem, story.cause, story.strategy]) {
       expect(part.trim()).not.toBe("");
     }
-    expect(project.steps.length).toBeGreaterThan(0);
-    expect(new Set(project.steps.map(([label]) => label)).size).toBe(project.steps.length);
-    for (const [label, detail] of project.steps) {
+    expect(story.steps.length).toBeGreaterThan(0);
+    expect(new Set(story.steps.map(([label]) => label)).size).toBe(story.steps.length);
+    for (const [label, detail] of story.steps) {
       expect(label.trim() && detail.trim()).toBeTruthy();
     }
-    expect(project.results.length).toBeGreaterThan(0);
-    for (const row of project.comparison ?? []) {
+    expect(story.results.length).toBeGreaterThan(0);
+    for (const row of story.comparison ?? []) {
       expect(row.every(cell => cell.trim().length > 0)).toBe(true);
     }
   }

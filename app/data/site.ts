@@ -13,6 +13,8 @@ export type Project = {
   context: string;
   role: string;
   scope: string;
+  period?: string;
+  team?: string;
   contribution: { area: string; ownership: string; detail: string }[];
   service: string;
   description: string;

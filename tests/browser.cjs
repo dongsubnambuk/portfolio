@@ -32,8 +32,8 @@ const ok = (c, m) => { if (!c) fails.push(m); };
     for (const [path, h1, text] of [
       ...site.projects.map((p) => [`/work/${p.slug}`, p.name, p.scope]),
       ...site.notes.flatMap((n) => {
-        if (["calendar","motor"].includes(n.slug)) return [[`/work/${n.project}/${n.slug}`, "문제 상황", "개선 결과"]];
-        const copy = n.summary ? Object.values(n.summary) : [n.story[2], n.chapters.at(-1).body.at(-1), ...(n.checked ?? []), ...(n.left ? [n.left] : []), ...(n.ways ?? []).map((w) => w.why)];
+        if (n.summary) return [[`/work/${n.project}/${n.slug}`, n.project === "farmtalk" ? "팜톡톡" : "영농일지", `id="${n.slug === "toggle" ? "motor" : n.slug}"`]];
+        const copy = [n.story[2], n.chapters.at(-1).body.at(-1), ...(n.checked ?? []), ...(n.left ? [n.left] : []), ...(n.ways ?? []).map((w) => w.why)];
         return copy.map((t) => [`/work/${n.project}/${n.slug}`, n.title.split(" ")[0], t]);
       }),
       ["/", greeting, intro], ...site.projects.map((p) => ["/work", p.name, p.description]), ["/ai", "직접 확인합니다", "수정안의 전제를 직접 확인했습니다"], ["/profile", "이력", site.profile[0][1]],
@@ -105,6 +105,7 @@ const ok = (c, m) => { if (!c) fails.push(m); };
       ok(await row.locator(".project-description").isVisible() && await row.locator(".card-story").isVisible(),tag+" "+item.name+" 서비스와 사례 표시");
     }
     await shot(p, tag + "-work");
+    for (const item of site.projects) await has(p.locator("#"+item.slug+" .card-story"),item.scope,tag+" 목록 담당 범위");
     await p.locator("#farmtalk .card-story").click();
     await p.waitForURL("**/work/farmtalk");
     await p.locator(".work-back").click();
@@ -130,22 +131,27 @@ const ok = (c, m) => { if (!c) fails.push(m); };
     await shot(p, `${tag}-projects`);
     await p.locator('.project-card[href="/work/farmtalk"]').click(); await p.waitForURL("**/work/farmtalk");
     ok(await p.waitForFunction(() => document.activeElement?.tagName === "H1" && document.activeElement.textContent === "팜톡톡", null, { timeout: 2500 }).then(() => true, () => false), `${tag} 제목 포커스`);
-    ok(await p.locator(".project-story section").count()===4 && !await p.locator(".project-story a").count(),tag+" 한 화면에 대표 사례 네 단계");
+    ok(await p.locator(".company-work article").count()>=5 && !await p.locator(".company-work a, .company-work details").count(),tag+" 팜톡톡 기여를 접지 않고 한 페이지에 표시");
+    for(const [id, text] of [["release","WebView"],["motor","실제 작동 상태"],["speech","MediaSource"],["alerts","트랜잭션"],["global","센서 ID"]]) {
+      await has(p.locator("#"+id),text,tag+" 팜톡톡 "+id);
+    }
     ok(await p.locator(".work-overview").isVisible() && !await p.locator(".gallery,.sheet").count(), tag+" 회사 공개 요약");
     await shot(p, tag+"-company");
     await p.goto(B+"/work/farmtalk/toggle",{waitUntil:"networkidle"});
-    await p.getByRole("heading", { level: 1, name: /상태가 잘못 표시되는/ }).waitFor();
-    await p.getByRole("link", { name: /음성 안내가 끊기던/ }).click(); await p.waitForURL("**/speech");
-    await p.goBack(); await p.waitForURL("**/toggle");
+    await p.locator("#motor h2").waitFor();
+    ok(await p.locator("#motor").evaluate(e=>e.getBoundingClientRect().top < innerHeight),tag+" 기존 주소에서 원격제어로 이동");
     await p.getByRole("link", { name: "AI와 함께 고친 과정 보기" }).click(); await p.waitForURL("**/ai"); await click(p, /수정안의 전제/); await has(p, "수정안이 가정한 동작과 실제 동작 사이에 차이가 있었습니다.", tag); await shot(p, `${tag}-ai`, true);
     ok(await p.getByRole("link", { name: "달리모 순위 보기" }).getAttribute("href") === "/work/dallimo/ranking", `${tag} 관련 사례 링크`);
     await p.getByRole("link", { name: "팜톡톡 개발 사례" }).click(); await p.waitForURL("**/farmtalk/toggle");
-    await p.getByRole("link", { name: "팜톡톡 개발 사례" }).click(); await p.waitForURL("**/farmtalk#cases");
+    await p.locator("#motor h2").waitFor();
     await p.locator(".next").click(); await p.waitForURL("**/diary");
     ok(await p.locator(simulation).count() === 0, `${tag} 영농일지 슬라이더와 전후 전환 없음`);
     await has(p.locator(".project-story"),"날짜별 개수와 미리보기",tag);
-    await has(p.locator(".implementation"),"AbortController",tag+" 월 이동 시 요청 취소");
-    await has(p.locator(".implementation"),"요청 번호",tag+" 늦은 응답 처리");
+    for (const [id, text] of [["embed","iframe"],["refresh","Promise"],["voice","MediaRecorder"],["feed","커서"],["export","PDF"]]) {
+      await has(p.locator("#"+id),text,tag+" 영농일지 "+id);
+    }
+    await has(p.locator("#calendar .implementation"),"AbortController",tag+" 월 이동 시 요청 취소");
+    await has(p.locator("#calendar .implementation"),"요청 번호",tag+" 늦은 응답 처리");
     ok(await p.locator(".project-story tbody tr").count()===3,tag+" 영농일지 전후 비교");
     await p.locator(".next").click(); await p.waitForURL("**/work/dallimo");
     await has(p.locator(".project-story"),"0.34초",tag);

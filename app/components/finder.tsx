@@ -4,11 +4,17 @@ import { ArrowUpRight, Search, X } from "lucide-react";
 import { notesOf } from "../data/site";
 import { projects } from "../data/atlas";
 
+const keywordsFor = (p: typeof projects[number]) => {
+  if ("chapters" in p) return p.chapters.flatMap(c => [c.topic, c.headline, c.context, ...c.steps.flat(), c.outcome]);
+  const s = p.story;
+  return [s.headline, s.topic, s.problem, s.cause, s.strategy, ...s.steps.flat(), ...s.results];
+};
+
 const entries = projects.map(p => ({
   href: "/work/" + p.slug,
   title: p.name,
   description: p.description,
-  keywords: [p.groupTitle, p.context, ...p.tools, p.scope, p.headline, p.topic, p.problem, p.cause, p.strategy, ...p.steps.flat(), ...p.results, p.service, ...notesOf(p.slug).map(note => note.topic)].join(" "),
+  keywords: [p.groupTitle, p.context, ...p.tools, p.scope, ...keywordsFor(p), p.service, ...notesOf(p.slug).map(note => note.topic)].join(" "),
 }));
 const normalize = (s: string) => s.toLowerCase().replace(/\s/g, "");
 

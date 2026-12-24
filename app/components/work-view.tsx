@@ -1,13 +1,57 @@
 import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
 import { Link, useLocation } from "react-router";
-import { MENU } from "../data/menu";
-import { stories } from "../data/atlas";
+import { useEffect } from "react";
+import { projects, type Story } from "../data/atlas";
+import type { Chapter } from "../data/company-work";
 import { sampleNotes } from "../data/site";
 import { ProjectPreview } from "./project-preview";
 import { Screens } from "./screens";
 
-function ProjectStory({ slug }: { slug: string }) {
-  const story = stories[slug];
+function Implementation({ steps, comparison }: Pick<Chapter, "steps" | "comparison">) {
+  return <>
+    <dl className="implementation">
+      {steps.map(([label, detail]) => (
+        <div key={label}>
+          <dt>{label}</dt>
+          <dd>{detail}</dd>
+        </div>
+      ))}
+    </dl>
+    {comparison && <table>
+      <caption className="sr">변경 전후 비교</caption>
+      <thead><tr><th scope="col">구분</th><th scope="col">변경 전</th><th scope="col">변경 후</th></tr></thead>
+      <tbody>{comparison.map(([title, before, after]) =>
+        <tr key={title}><th scope="row">{title}</th><td>{before}</td><td>{after}</td></tr>
+      )}</tbody>
+    </table>}
+  </>;
+}
+
+function CompanyWork({ chapters, chapter }: { chapters: Chapter[]; chapter?: string }) {
+  // Keep shared case URLs useful without hiding the rest of the project.
+  const target = chapter === "toggle" ? "motor" : chapter;
+  useEffect(() => {
+    if (target && !window.location.hash) document.getElementById(target)?.scrollIntoView();
+  }, [target]);
+  return (
+    <div id="cases" className="project-story company-work">
+      {chapters.map((c, i) =>
+        <article key={c.id} id={c.id} aria-labelledby={c.id + "-title"}>
+          <header>
+            <p><span aria-hidden>{String(i + 1).padStart(2, "0")}</span> {c.topic}</p>
+            <h2 id={c.id + "-title"}>{c.headline}</h2>
+          </header>
+          <p>{c.context}</p>
+          <Implementation steps={c.steps} comparison={c.comparison} />
+          {c.outcome && <p className="chapter-result">{c.outcome}</p>}
+          {chapter === "toggle" && c.id === target && <Link className="more" to="/ai" viewTransition>AI와 함께 고친 과정 보기</Link>}
+        </article>
+      )}
+    </div>
+  );
+}
+
+function ProjectStory({ story }: { story: Story }) {
   return (
     <article id="cases" className="project-story" aria-labelledby="story-title">
       <header>
@@ -25,21 +69,7 @@ function ProjectStory({ slug }: { slug: string }) {
       <section>
         <h3><span aria-hidden>03.</span> 해결 전략과 구현</h3>
         <p><strong>{story.strategy}</strong></p>
-        <dl className="implementation">
-          {story.steps.map(([label, detail]) => (
-            <div key={label}>
-              <dt>{label}</dt>
-              <dd>{detail}</dd>
-            </div>
-          ))}
-        </dl>
-        {story.comparison && <table>
-          <caption className="sr">변경 전후 비교</caption>
-          <thead><tr><th scope="col">구분</th><th scope="col">변경 전</th><th scope="col">변경 후</th></tr></thead>
-          <tbody>{story.comparison.map(([title, before, after]) =>
-            <tr key={title}><th scope="row">{title}</th><td>{before}</td><td>{after}</td></tr>
-          )}</tbody>
-        </table>}
+        <Implementation steps={story.steps} comparison={story.comparison} />
       </section>
       <section>
         <h3><span aria-hidden>04.</span> 개선 결과</h3>
@@ -50,10 +80,10 @@ function ProjectStory({ slug }: { slug: string }) {
   );
 }
 
-export function WorkView({ slug }: { slug: string }) {
-  const i = MENU.findIndex(m => m.slug === slug);
-  const p = MENU[i];
-  const next = MENU[(i + 1) % MENU.length];
+export function WorkView({ slug, chapter }: { slug: string; chapter?: string }) {
+  const i = projects.findIndex(m => m.slug === slug);
+  const p = projects[i];
+  const next = projects[(i + 1) % projects.length];
   const { state } = useLocation();
   const back = state?.from ?? "/work";
 
@@ -66,13 +96,15 @@ export function WorkView({ slug }: { slug: string }) {
           <p>{p.service}</p>
         </div>
         <dl className="project-facts work-overview">
+          {p.period && <div><dt>기간</dt><dd>{p.period}</dd></div>}
+          {p.team && <div><dt>팀 구성</dt><dd>{p.team}</dd></div>}
           <div><dt>담당</dt><dd>{p.scope}</dd></div>
           <div><dt>기술</dt><dd>{p.tools.join(" · ")}</dd></div>
           {p.slug === "dallimo" && <div><dt>운영</dt><dd>App Store 출시 후 서버 운영 종료</dd></div>}
         </dl>
         <ProjectPreview project={p} />
       </header>
-      <ProjectStory slug={p.slug} />
+      {"chapters" in p ? <CompanyWork chapters={p.chapters} chapter={chapter} /> : <ProjectStory story={p.story} />}
       {p.images.length > 0 && <Screens shots={p.images} note={sampleNotes[slug]} />}
       {p.links.length > 0 && <div className="links resources">
         {p.links.map(l => <a key={l.href} href={l.href} target="_blank" rel="noreferrer">

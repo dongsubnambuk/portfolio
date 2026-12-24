@@ -73,6 +73,9 @@ const ok = (c, m) => { if (!c) fails.push(m); };
     ok(await p.locator(".grid-art").getAttribute("aria-pressed") === "true", tag + " 정지 중 격자 전환");
     await click(p, "격자 보기");
     ok(await p.locator(".grid-art").getAttribute("aria-pressed") === "false", tag + " 표면 복원");
+    await click(p, "밝은 테마");
+    ok(await p.evaluate(() => getComputedStyle(document.querySelector(".opening")).backgroundColor === getComputedStyle(document.body).backgroundColor && localStorage.getItem("theme") === "day"), tag+" 홈까지 밝은 테마 적용");
+    await click(p, "어두운 테마");
     ok(await p.locator(".jump").evaluate(e=>e.offsetHeight <= 46), tag + " 첫 화면 링크 한 줄 표시");
     if (tag === "d") {
       await p.setViewportSize({width:320,height:568});
@@ -96,7 +99,7 @@ const ok = (c, m) => { if (!c) fails.push(m); };
     ok(await p.locator(".results a").count() === 1, tag+" 검색 결과는 프로젝트별 한 건");
     await p.keyboard.press("Escape");
     await p.locator(".jump").click();
-    await p.waitForFunction(() => Math.abs(document.querySelector("#projects").getBoundingClientRect().top) <= 2);
+    await p.waitForFunction(() => Math.abs(document.querySelector("#projects").getBoundingClientRect().top - document.querySelector(".top").getBoundingClientRect().bottom) <= 2);
     ok((await p.locator('[data-group=company] h4').allTextContents()).join(",") === "팜톡톡,영농일지",tag+" 홈 회사 작업");
     ok(await p.locator(".feature details,.feature summary").count() === 0,tag+" 숨겨진 설명 없음");
     for (const item of site.projects) {
@@ -161,6 +164,7 @@ const ok = (c, m) => { if (!c) fails.push(m); };
     await p.locator(".top nav").getByRole("link", { name: "프로젝트" }).click(); await p.waitForURL("**/work");
     await p.getByRole("navigation", { name: "프로젝트 구분" }).getByRole("link", { name: /팀/ }).click(); await p.waitForURL("**/work?group=team");
     await p.locator(".top nav").getByRole("link", { name: "이력" }).click(); await p.waitForURL("**/profile"); await has(p, "정보처리기사", tag); await shot(p, `${tag}-profile`, true);
+    ok((await p.locator(".profile-cover").getAttribute("src")).endsWith("code-mark.webp") && await p.locator(".resume h2 svg").count() === 6, tag+" 이력 심벌 및 항목 아이콘");
     await p.goto(B + "/work/none", { waitUntil: "networkidle" }); await has(p, "없는 페이지입니다.", "404 화면");
   };
 
@@ -176,7 +180,8 @@ const ok = (c, m) => { if (!c) fails.push(m); };
       await p.goto(B + path, { waitUntil: "networkidle" });
       ok(await p.locator(simulation).count() === 0, `${w} ${path} 체험 없음`);
       await p.evaluate(async () => { for (const i of document.images) { i.loading = "eager"; await i.decode().catch(() => {}); } });
-      await p.waitForTimeout(150); const r = await p.evaluate(() => {
+      await p.waitForTimeout(150);
+      const inspect = () => p.evaluate(() => {
         const W = document.documentElement.clientWidth;
         const seen = (e) => e.getClientRects().length && !e.closest(".sr,.skip,dialog,.thumb,[inert]");
         const name = (e) => `${e.tagName}.${e.className?.baseVal ?? e.className} ${e.textContent.slice(0, 16)}`;
@@ -192,9 +197,19 @@ const ok = (c, m) => { if (!c) fails.push(m); };
         const warped = [...document.images].filter((i) => seen(i) && getComputedStyle(i).objectFit !== "cover" && i.naturalWidth && Math.abs(i.clientWidth / i.clientHeight / (i.naturalWidth / i.naturalHeight) - 1) > 0.03).map((i) => i.src.split("/").pop());
         const broken = [...document.querySelectorAll(".top a")].filter((e) => { const g = document.createRange(); const first = document.createTreeWalker(e, 4).nextNode(); g.selectNodeContents(first); return new Set([...g.getClientRects()].filter((q) => q.width > 1).map((q) => Math.round(q.top))).size > 1 || e.scrollWidth > e.clientWidth + 1; }).map(name);
         const side = [...document.querySelectorAll(".room,.project-card")].filter((e) => e.scrollWidth > e.clientWidth + 1).map(name);
-        return { side, warped, broken, sw: document.documentElement.scrollWidth > W, over: over.slice(0, 4), small: small.slice(0, 4), low: low.slice(0, 4) };
+        const palette = getComputedStyle(document.documentElement);
+        const theme = document.documentElement.dataset.theme;
+        const chrome = document.querySelector('meta[name="theme-color"]').content === palette.getPropertyValue("--canvas").trim();
+        const role = document.querySelector(".title-role");
+        const cropped = !!role && role.scrollWidth > role.clientWidth + 1;
+        return { theme, chrome, cropped, side, warped, broken, sw: document.documentElement.scrollWidth > W, over: over.slice(0, 4), small: small.slice(0, 4), low: low.slice(0, 4) };
       });
-      ok(!r.side.length && !r.warped.length && !r.broken.length && !r.sw && !r.over.length && !r.small.length && !r.low.length, `${w} ${path} ${JSON.stringify(r)}`);
+      const saved = await p.evaluate(() => localStorage.getItem("theme") || "night");
+      for (const theme of [saved, saved === "night" ? "day" : "night"]) {
+        if (theme !== saved) await p.locator(".theme-toggle").click();
+        const r = await inspect();
+        ok(r.theme === theme && r.chrome && !r.cropped && !r.side.length && !r.warped.length && !r.broken.length && !r.sw && !r.over.length && !r.small.length && !r.low.length, `${w} ${path} ${JSON.stringify(r)}`);
+      }
     }
   };
 

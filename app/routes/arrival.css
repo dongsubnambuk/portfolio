@@ -9,7 +9,7 @@
     display:grid;place-items:center;isolation:isolate;user-select:none;
     animation:arrival-stage var(--run) both;
   }
-  .arrival::before{content:"";position:absolute;inset:0;background:#07090c;animation:arrival-fade var(--run) both}
+  .arrival::before{content:"";position:absolute;inset:0;background:var(--canvas);animation:arrival-fade var(--run) both}
   .arrival-graphic{
     position:absolute;width:min(88svh,92vw,1150px);aspect-ratio:1;
     animation:arrival-focus 1s var(--ease) both,arrival-handoff .14s 1.6s both;
@@ -44,7 +44,8 @@
   .arrival-name{
     position:relative;display:flex;gap:.22em;overflow:clip;
     font:555 min(11.6vw,18svh,248px)/1.25 "Manrope Variable",sans-serif;
-    letter-spacing:-.04em;color:#f6f7fa;padding:0 .035em .09em;
+    letter-spacing:-.04em;color:var(--ink);padding:0 .035em .09em;
+    text-shadow:0 1px .08em var(--canvas);
     animation:arrival-name var(--run) both;
   }
   .arrival-name span{animation:arrival-sign var(--run) both}
@@ -52,6 +53,7 @@
   html[data-arrival] .code-travel{animation:arrival-surface var(--run) both}
   html[data-arrival] .title-line>span{animation-delay:1.3s}
   html[data-arrival] .title-line+.title-line>span{animation-delay:1.38s}
+  html[data-arrival] .title-role path{stroke-dasharray:1;animation:arrival-draw .55s 1.48s var(--ease) both}
   html[data-arrival] :is(.hero-copy,.jump,.art-tools,.top[data-home=true]){
     animation:arrival-copy .48s 1.48s var(--ease) both;
   }

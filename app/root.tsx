@@ -2,8 +2,8 @@ import { Search, Moon, Sun, ArrowUpRight } from "lucide-react";
 import { Finder } from "./components/finder";
 import { arrivalBoot } from "./arrival-boot";
 import { MotionConfig } from "motion/react";
-import { useEffect, useRef, useState } from "react";
-import { Link, Links, Meta, NavLink, Outlet, Scripts, ScrollRestoration, useLocation } from "react-router";
+import { useEffect, useRef } from "react";
+import { Link, Links, Meta, NavLink, Outlet, Scripts, ScrollRestoration, useLocation, useMatch } from "react-router";
 import type { ReactNode } from "react";
 import { site } from "./data/site";
 import "@fontsource-variable/manrope";
@@ -17,6 +17,39 @@ export const links = () => [
   { rel: "preload", href: import.meta.env.BASE_URL + "fonts/portfolio-subset.woff2", as: "font", type: "font/woff2", crossOrigin: "anonymous" as const },
 ];
 
+// Apply the saved palette before styles load, including on direct links.
+const bootTheme = `(()=>{
+  let theme="night";
+  try { if(localStorage.getItem("theme")==="day") theme="day"; } catch {}
+  document.documentElement.dataset.theme=theme;
+  document.querySelector('meta[name="theme-color"]').content=theme==="day"?"#f7f7f5":"#0e1012";
+})()`;
+
+function setTheme(theme: "day" | "night") {
+  const root = document.documentElement;
+  root.dataset.theme = theme;
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", getComputedStyle(root).getPropertyValue("--canvas").trim());
+}
+
+function ThemeToggle() {
+  useEffect(() => {
+    function sync(e: StorageEvent) {
+      if (e.key === "theme" || e.key === null) setTheme(e.newValue === "day" ? "day" : "night");
+    }
+    window.addEventListener("storage", sync);
+    return () => window.removeEventListener("storage", sync);
+  }, []);
+  const toggle = () => {
+    const theme = document.documentElement.dataset.theme === "night" ? "day" : "night";
+    setTheme(theme);
+    try { localStorage.setItem("theme", theme); } catch { /* 저장을 차단한 경우 현재 탭에만 적용 */ }
+  };
+  return <button className="icon-button theme-toggle" onClick={toggle} type="button">
+    <span className="to-day" title="밝은 테마"><Sun size={21} aria-hidden /><span className="sr">밝은 테마</span></span>
+    <span className="to-night" title="어두운 테마"><Moon size={21} aria-hidden /><span className="sr">어두운 테마</span></span>
+  </button>;
+}
+
 export function Layout({ children }: { children: ReactNode }) {
   return (
     <html lang="ko" suppressHydrationWarning>
@@ -24,12 +57,7 @@ export function Layout({ children }: { children: ReactNode }) {
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta name="theme-color" content="#f7f7f5" suppressHydrationWarning />
-        <script dangerouslySetInnerHTML={{ __html: `try {
-          if (localStorage.getItem("theme") !== "day") {
-            document.documentElement.dataset.theme = "night";
-            document.querySelector('meta[name="theme-color"]').content = "#0e1012";
-          }
-        } catch {}` }} />
+        <script dangerouslySetInnerHTML={{ __html: bootTheme }} />
         <script dangerouslySetInnerHTML={{ __html:arrivalBoot }}/>
         <Meta />
         <Links />
@@ -45,20 +73,10 @@ export function Layout({ children }: { children: ReactNode }) {
 
 export default function App() {
   const { pathname } = useLocation();
+  const onProfile = useMatch("/profile");
   const first = useRef(true);
   const dialog = useRef<HTMLDialogElement>(null);
-  const [dark, setDark] = useState(true);
-  useEffect(() => { setDark(document.documentElement.dataset.theme === "night"); }, []);
   const search = () => dialog.current?.showModal();
-  useEffect(() => {
-    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", pathname === "/" ? "#0a0b0d" : dark ? "#0e1012" : "#f7f7f5");
-  }, [dark,pathname]);
-  const toggleTheme = () => {
-    const theme = dark ? "day" : "night";
-    document.documentElement.dataset.theme = theme;
-    setDark(!dark);
-    try { localStorage.setItem("theme", theme); } catch { /* 저장을 차단한 경우 현재 탭에만 적용 */ }
-  };
 
   // 화면을 옮기면 새 제목으로 포커스를 보내 현재 위치를 알린다.
   useEffect(() => {
@@ -72,10 +90,11 @@ export default function App() {
       <a className="skip" href="#main">본문으로 건너뛰기</a>
       <header className="top" data-home={pathname === "/"}>
         <Link className="brand" aria-label="서동섭 홈" to="/" viewTransition>
-          <svg className="mark" viewBox="0 0 40 40" width="34" height="34" fill="none" stroke="currentColor" strokeWidth="3" aria-hidden>
-            <path d="M20 14C34 14 44 22 35 30S14 26 8 16 9 1 18 4 28 18 24 28 12 40 6 33 6 14 20 14Z"/>
+          <svg className="mark" viewBox="0 0 36 32" width="36" height="32" fill="none" aria-hidden>
+            <path d="m11 8-8 8 8 8m14-16 8 8-8 8" stroke="currentColor" strokeWidth="3.5" strokeLinejoin="round"/>
+            <path fill="var(--signal)" d="M20 4h4l-8 24h-4z"/>
           </svg>
-          {pathname === "/" ? <span lang="en">Dongseop Seo</span> : <><span>서동섭</span><span className="role">프론트엔드 개발자</span></>}
+          <span>서동섭</span><span className="role" lang="en">Dongseop Seo</span>
         </Link>
         <nav aria-label="메뉴">
           <NavLink to="/work" viewTransition>프로젝트</NavLink>
@@ -85,13 +104,13 @@ export default function App() {
         </nav>
         <div className="tools">
           <button className="icon-button" aria-label="검색" aria-keyshortcuts="Control+k Meta+k" title="검색 (Ctrl+K)" onClick={search}><Search size={21} /></button>
-          {pathname !== "/" && <button className="icon-button" aria-label={dark ? "밝은 테마" : "어두운 테마"} onClick={toggleTheme}>{dark ? <Sun size={21} /> : <Moon size={21} />}</button>}
+          <ThemeToggle />
         </div>
       </header>
       <Finder dialog={dialog} />
       <Outlet />
       <footer className="end">
-        <Link to="/profile" viewTransition>{site.name} 이력 <ArrowUpRight size={16}/></Link>
+        <Link to={onProfile ? "/" : "/profile"} viewTransition>{site.name} {onProfile ? "홈" : "이력"} <ArrowUpRight size={16}/></Link>
         <p className="out">{out}</p>
       </footer>
     </MotionConfig>
@@ -105,6 +124,7 @@ export function HydrateFallback() {
 export function ErrorBoundary() {
   return (
     <main id="main" className="plain">
+      <ThemeToggle />
       <h1>화면을 열지 못했습니다.</h1>
       <p>새로고침해도 같은 화면이 나오면 첫 화면에서 다시 들어와 주세요.</p>
       <a className="more" href={import.meta.env.BASE_URL}>첫 화면으로 이동</a>

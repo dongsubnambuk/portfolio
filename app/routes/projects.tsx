@@ -28,7 +28,7 @@ export default function Projects() {
   return (
     <main id="main" className="directory page-width" data-layout={list ? "list" : "grid"}>
       <header className="page-heading">
-        <h1 tabIndex={-1}>프로젝트</h1>
+        <h1 tabIndex={-1}>프로젝트<sup aria-hidden>{String(visible.reduce((n, g) => n + g.projects.length, 0)).padStart(2, "0")}</sup></h1>
         <div className="filters">
           <nav aria-label="프로젝트 구분">
             {[{id: "", title: "전체", projects: MENU}, ...projectGroups].map(({id, title, projects}) =>

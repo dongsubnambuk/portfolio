@@ -25,9 +25,12 @@ export default function Home() {
     <Arrival />
     <section className="opening" aria-label="소개">
       <div className="intro">
-        <h1 tabIndex={-1}>
+        <h1 tabIndex={-1} aria-label={site.name + " · 프론트엔드 개발자"}>
           <span className="title-line"><span>{site.name}</span></span>
-          <span className="title-line"><span>프론트엔드 개발자</span></span>
+          <span className="title-line title-role" lang="en"><span>Front<svg aria-hidden viewBox="0 0 80 40" fill="none">
+            {Array.from({ length: 7 }, (_, i) =>
+              <path key={i} d={`M0 ${i*4+8} C34 ${i*4+8} 46 ${32-i*4} 80 ${32-i*4}`} stroke="currentColor" strokeWidth="2.6" pathLength="1" />)}
+          </svg>end <em>Developer</em></span></span>
         </h1>
         <p className="hero-copy">{site.intro}</p>
         <a href="#projects" className="jump" onClick={e => {
@@ -41,7 +44,9 @@ export default function Home() {
       <CodeMark />
     </section>
     <section className="collection" id="projects" aria-labelledby="projects-title" tabIndex={-1}>
-      <h2 id="projects-title">프로젝트</h2>
+      <div className="collection-title">
+        <h2 id="projects-title">프로젝트<sup aria-hidden>{String(MENU.length).padStart(2, "0")}</sup></h2>
+      </div>
       {projectGroups.map(group =>
         <section className="work-group" key={group.id} data-group={group.id} aria-labelledby={group.id + "-label"}>
           <h3 id={group.id + "-label"}>{group.title}{group.id === "company" && <span>유비엔</span>}</h3>

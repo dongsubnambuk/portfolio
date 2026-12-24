@@ -79,7 +79,7 @@ export function Arrival() {
         <image className="arrival-metal" href={import.meta.env.BASE_URL + "art/code-mark.webp"} width="100%" height="100%"/>
         <g className="arrival-wires">
           {contours.map(({path,glyph,layer},i) => <path key={i} d={path} pathLength="1"
-            stroke={glyph === 1 ? "#ff925d" : "url(#alloy)"}
+            stroke={glyph === 1 ? "var(--signal)" : "url(#alloy)"}
             strokeWidth={layer === 0 ? 3.5 : 1.7} opacity={1 - layer*.13}
             style={{animationDelay:(layer*42+glyph*55)+"ms"}}/>)}
         </g>

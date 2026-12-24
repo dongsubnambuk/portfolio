@@ -6,7 +6,7 @@ a,button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 button{border:0;padding:0;background:none}
 :focus-visible{outline-offset:2px}
 .top,.end{padding-inline:var(--page-gutter);display:flex;align-items:center}
-.top{position:sticky;top:0;z-index:20;min-height:clamp(70px,5.6vw,94px);background:var(--canvas);border-bottom:1px solid var(--line);view-transition-name:top}
+.top{position:sticky;top:0;z-index:20;min-height:var(--masthead);background:var(--canvas);border-bottom:1px solid var(--line);view-transition-name:top}
 .top a,.tools,.top nav,.end a,.out{display:flex;align-items:center;min-height:44px}
 .brand{gap:10px;margin-right:auto;font-size:clamp(19px,1.55vw,30px);line-height:1;font-weight:730;letter-spacing:-.04em}
 .top .external{gap:5px}
@@ -18,6 +18,11 @@ button{border:0;padding:0;background:none}
 .tools::before{content:"";height:20px;border-left:1px solid var(--line);margin-right:clamp(8px,1.4vw,26px)}
 .icon-button,.rail-controls button,.views a{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;flex:none}
 .icon-button:hover,.views a:hover,.views a[aria-current]{background:var(--panel);color:var(--point)}
+.theme-toggle .to-day,:root[data-theme=night] .theme-toggle .to-night{display:none}
+:root[data-theme=night] .theme-toggle .to-day{display:block}
+.plain>.theme-toggle{position:absolute;right:var(--page-gutter);top:14px}
+.brand .mark{flex:none}
+.brand .role{font-family:"Manrope Variable",sans-serif;font-weight:590}
 .end a{gap:6px}
 .end{margin-top:auto;border-top:1px solid var(--line);padding-block:18px;justify-content:space-between;color:var(--soft);font-size:15px}
 .out{gap:22px;font-weight:600}
@@ -25,8 +30,10 @@ body:has(dialog[open]){overflow:hidden}
 .finder{width:min(92vw,620px);margin:12svh auto 0;border-radius:16px;overscroll-behavior:contain}
 .search-field,.results a{display:flex;align-items:center;gap:12px;padding:10px 18px}
 .search-field{border-bottom:1px solid var(--line)}
-.search-field input{height:44px;flex:1;border:0;background:transparent}
-.search-field input:focus-visible{outline-offset:0}
+.search-field input{height:44px;flex:1;border:0;background:transparent;color:var(--ink)}
+.search-field input::placeholder,.actions input::placeholder{color:var(--soft);opacity:1}
+.search-field:focus-within{border-color:var(--point);box-shadow:inset 0 -1px var(--point)}
+.search-field input:focus-visible{outline:none}
 .results{max-height:60dvh;overflow:auto;padding:8px}
 .results a{justify-content:space-between;border-radius:10px}
 .results a:hover,.results a:focus-visible{background:var(--panel);color:var(--point)}
@@ -101,7 +108,6 @@ body:has(dialog[open]){overflow:hidden}
 }
 @media(max-width:720px){
   :root{--page-gutter:clamp(18px,5.6vw,34px)}
-  .top{min-height:62px}
   .top nav{gap:18px;font-size:15px}
   .tools{margin-left:10px;gap:0}
   .brand{gap:7px}.mark{width:28px;height:28px}
@@ -122,8 +128,7 @@ body:has(dialog[open]){overflow:hidden}
   .card-name{margin-top:12px}
   .filters nav:first-child{gap:13px}
   .filters a{font-size:15px}
-  .resume>header{grid-template-columns:1fr}
-  .resume .profile-cover{width:33%;grid-column:1;grid-row:1/3;justify-self:end;height:auto;align-self:center}
+  .resume .profile-cover{width:100%;justify-self:end;align-self:center}
 }
 @media(max-width:450px){
   .top[data-home=false] .external{display:none}
@@ -132,5 +137,12 @@ body:has(dialog[open]){overflow:hidden}
   .filters nav:first-child{gap:12px}
   .filters nav:first-child small{display:none}
   .top .external{display:none}
+  .top nav{gap:10px}
+  .brand{gap:4px;font-size:17px}
+  .brand .mark{width:24px}
+  .tools{margin-left:3px}
+  .search-field{padding-inline:10px;gap:6px}
+  .end{font-size:14px}
+  .out{gap:12px}
 }
 @media(prefers-reduced-motion:reduce){.cover img{transition:none}}

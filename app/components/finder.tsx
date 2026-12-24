@@ -61,7 +61,7 @@ export function Finder({ dialog }: { dialog: React.RefObject<HTMLDialogElement |
       }}>
         <div className="search-field">
           <Search size={21} aria-hidden />
-          <input ref={input} type="search" aria-label="검색어" placeholder="프로젝트, 기술, 해결한 문제 검색…" value={query} onChange={e => setQuery(e.target.value)} />
+          <input ref={input} type="search" aria-label="검색어" placeholder="프로젝트·기술 검색" value={query} onChange={e => setQuery(e.target.value)} />
           <button className="icon-button" aria-label="검색 닫기" onClick={() => dialog.current?.close()}><X /></button>
         </div>
         <ul className="results" key={query}>

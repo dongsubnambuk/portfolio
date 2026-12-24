@@ -52,11 +52,10 @@
   html[data-arrival] .code-travel{animation:arrival-surface var(--run) both}
   html[data-arrival] .title-line>span{animation-delay:1.3s}
   html[data-arrival] .title-line+.title-line>span{animation-delay:1.38s}
-  html[data-arrival] :is(.hero-copy,.stack,.jump,.art-tools,.top[data-home=true]){
+  html[data-arrival] :is(.hero-copy,.jump,.art-tools,.top[data-home=true]){
     animation:arrival-copy .48s 1.48s var(--ease) both;
   }
   html[data-arrival] .top[data-home=true]{--entry-offset:-14px}
-  html[data-arrival] .stack{animation-delay:1.54s}
   html[data-arrival] :is(.jump,.art-tools){animation-delay:1.59s}
   @keyframes arrival-stage{0%,99.9%{visibility:visible}100%{visibility:hidden}}
   @keyframes arrival-fade{0%,44%{opacity:1}54%,100%{opacity:0}}

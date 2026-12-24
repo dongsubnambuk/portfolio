@@ -15,7 +15,7 @@ node tests/browser.cjs   # preview를 켠 상태에서 브라우저 검사 (Play
 - 원고: `app/data/site-data.json`
 - 공통 색상과 여백은 `app/styles.css`, 헤더와 프로젝트 목록은 `app/studio.css`, 홈은 `app/routes/atlas.css`에서 관리합니다.
 - 프로젝트별 표지는 `public/art/{slug}.webp`에서 불러옵니다. 서비스 캡처는 `public/media`에 따로 보관합니다.
-- 홈의 사례와 판단은 `app/data/atlas.ts`에, 각 사례를 표현한 선 그림은 `app/components/case-mark.tsx`에 있습니다. `app/components/code-mark.tsx`에서 브라우저 환경에 맞춰 `app/components/code-model.ts`의 Three.js 장면을 불러오거나 정지 이미지 `public/art/code-mark.webp`를 표시합니다.
+- 목록과 상세 페이지에 함께 쓰는 대표 사례는 `app/data/atlas.ts`에서 관리합니다. `app/components/code-mark.tsx`에서 브라우저 환경에 맞춰 `app/components/code-model.ts`의 Three.js 장면을 불러오거나 정지 이미지 `public/art/code-mark.webp`를 표시합니다.
 - 원고의 글자가 바뀌면 `python scripts/subset-font.py`로 글꼴을 다시 만듭니다.
 - 배포할 폴더는 `build/client`입니다. 없는 주소에는 `404.html`을 돌려주도록 설정합니다.
 
@@ -29,7 +29,7 @@ node tests/browser.cjs   # preview를 켠 상태에서 브라우저 검사 (Play
 
 홈에 직접 들어오거나 새로고침하면 맨 위에서 오프닝이 재생됩니다. 휠, 터치, 클릭이나 키 입력으로 건너뛸 수 있습니다. 뒤로 가기, 앞으로 가기, 앵커와 사례 공유 주소에서는 생략하고 원래 위치를 유지합니다.
 
-홈은 브라우저 기본 스크롤을 사용합니다. 이동 중에는 3D 렌더링을 쉬고 CSS 스크롤 타임라인으로 제목과 코드 심벌을 움직입니다. 동작 줄이기를 켜면 오프닝, 입체 장면과 스크롤 효과는 실행되지 않습니다. 사례를 펼쳐 구현 과정을 읽거나 프로젝트 이름을 눌러 상세 화면으로 이동할 수 있습니다. 예전 공유 주소 `/?project=dallimo`로 들어오면 해당 사례를 펼칩니다.
+홈의 프로젝트 행은 표지, 이름, 서비스 소개, 대표 사례가 하나의 링크입니다. 상세 화면에서는 문제 상황과 원인, 해결 전략, 개선 결과를 순서대로 읽을 수 있습니다. 예전 공유 주소 `/?project=dallimo`로 들어오면 해당 프로젝트로 스크롤합니다.
 
 검색은 `Ctrl+K` 또는 `⌘K`로 열 수 있습니다. 예시 주소 `/work?group=team&view=list`는 팀 프로젝트만 목록으로 보여 줍니다. `app/components/project-preview.tsx`의 세 가지 예시는 브라우저 메모리에서 실행하며 실제 앱이나 서버로 데이터를 보내지 않습니다.
 

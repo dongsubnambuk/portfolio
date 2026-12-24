@@ -27,7 +27,7 @@ export default function Profile() {
     <main id="main" className="resume page-width">
       <header className="page-heading">
         <h1 tabIndex={-1}>이력</h1>
-        <p>서동섭 · 웹·앱 개발자</p>
+        <p>서동섭 · 프론트엔드 개발자</p>
         <img className="profile-cover" src={import.meta.env.BASE_URL + "art/filament.webp"} alt="" width="1640" height="1640"/>
       </header>
       <div>

@@ -1,64 +1,78 @@
-import { ArrowLeft, ArrowRight } from "lucide-react";
-import { Link } from "react-router";
-import { casesOf, MENU } from "../data/menu";
+import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
+import { Link, useLocation } from "react-router";
+import { MENU } from "../data/menu";
+import { stories } from "../data/atlas";
 import { sampleNotes } from "../data/site";
 import { ProjectPreview } from "./project-preview";
 import { Screens } from "./screens";
 
+function ProjectStory({ slug }: { slug: string }) {
+  const story = stories[slug];
+  return (
+    <article id="cases" className="project-story" aria-labelledby="story-title">
+      <header>
+        <p>{story.topic}</p>
+        <h2 id="story-title">{story.headline}</h2>
+      </header>
+      <section>
+        <h3><span aria-hidden>01.</span> 문제 상황</h3>
+        <p>{story.problem}</p>
+      </section>
+      <section>
+        <h3><span aria-hidden>02.</span> 원인 분석</h3>
+        <p>{story.cause}</p>
+      </section>
+      <section>
+        <h3><span aria-hidden>03.</span> 해결 전략</h3>
+        <p><strong>{story.strategy}</strong></p>
+        <p>{story.solution}</p>
+        {story.comparison && <table>
+          <caption className="sr">변경 전후 비교</caption>
+          <thead><tr><th scope="col">구분</th><th scope="col">변경 전</th><th scope="col">변경 후</th></tr></thead>
+          <tbody>{story.comparison.map(([title, before, after]) =>
+            <tr key={title}><th scope="row">{title}</th><td>{before}</td><td>{after}</td></tr>
+          )}</tbody>
+        </table>}
+      </section>
+      <section>
+        <h3><span aria-hidden>04.</span> 개선 결과</h3>
+        <ul>{story.results.map(result => <li key={result}>{result}</li>)}</ul>
+        {story.evidence && <p className="evidence">{story.evidence}</p>}
+      </section>
+    </article>
+  );
+}
+
 export function WorkView({ slug }: { slug: string }) {
-  const cases = casesOf(slug);
-  const i = MENU.findIndex((m) => m.slug === slug);
+  const i = MENU.findIndex(m => m.slug === slug);
   const p = MENU[i];
   const next = MENU[(i + 1) % MENU.length];
+  const { state } = useLocation();
+  const back = state?.from ?? "/work";
 
   return (
     <main id="main" className="work room" data-p={slug}>
       <header className="head">
-        <Link className="more work-back" to={`/work?group=${p.groupId}`} viewTransition><ArrowLeft size={17} /> {p.groupTitle} 목록</Link>
+        <Link className="work-back" to={back} viewTransition><ArrowLeft size={17} /> 프로젝트 목록</Link>
         <div className="work-title">
           <h1 tabIndex={-1} style={{width:"fit-content",viewTransitionName:"project-" + p.slug}}>{p.name}</h1>
           <p>{p.service}</p>
         </div>
         <dl className="project-facts work-overview">
-          <div><dt>역할</dt><dd>{p.role}</dd></div>
-          <div><dt>기여 범위</dt><dd>{p.scope}</dd></div>
-          <div><dt>구성</dt><dd>{p.context}</dd></div>
-          <div><dt>{p.groupId === "company" ? "개발 범위" : "기술"}</dt><dd>{p.tools.join(" · ")}</dd></div>
+          <div><dt>담당</dt><dd>{p.scope}</dd></div>
+          <div><dt>기술</dt><dd>{p.tools.join(" · ")}</dd></div>
+          {p.slug === "dallimo" && <div><dt>운영</dt><dd>App Store 출시 후 서버 운영 종료</dd></div>}
         </dl>
         <ProjectPreview project={p} />
       </header>
-      <section className="contributions" aria-labelledby="contributions-title">
-        <h2 id="contributions-title">역할과 기여</h2>
-        <ul className="contribution-grid">
-          {p.contribution.map(({ area, ownership, detail }) => (
-            <li key={area}>
-              <p className="ownership">{ownership}</p>
-              <h3>{area}</h3>
-              <p>{detail}</p>
-            </li>
-          ))}
-        </ul>
-      </section>
+      <ProjectStory slug={p.slug} />
       {p.images.length > 0 && <Screens shots={p.images} note={sampleNotes[slug]} />}
-      <section className="project-cases" id="cases" aria-labelledby="cases-title">
-        <h2 id="cases-title">개발 사례</h2>
-        {p.groupId === "company" && <p className="public-scope">회사 프로젝트의 내부 화면과 운영 정보는 비공개 처리했습니다.</p>}
-        <ul className="cases">
-          {cases.map((note) => (
-            <li key={note.slug}>
-              <Link className="case-link" to={`/work/${slug}/${note.slug}`} viewTransition>
-                <h3>{note.title}</h3>
-                <p>{"summary" in note ? note.summary.problem : note.story[0]}</p>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </section>
-      {p.links.length > 0 && <section className="about" aria-labelledby="about-title">
-        <h2 id="about-title">관련 링크</h2>
-        <div className="links">{p.links.map((l) => <a key={l.href} className="more" href={l.href} target="_blank" rel="noreferrer">{l.text}<span className="sr"> 새 창</span></a>)}</div>
-      </section>}
-      <Link className="next" to={`/work/${next.slug}`} viewTransition>
+      {p.links.length > 0 && <div className="links resources">
+        {p.links.map(l => <a key={l.href} href={l.href} target="_blank" rel="noreferrer">
+          {l.text} <ArrowUpRight size={16} aria-hidden/><span className="sr"> 새 창</span>
+        </a>)}
+      </div>}
+      <Link className="next" to={"/work/" + next.slug} viewTransition>
         <span>다음 프로젝트</span>
         <b>{next.name} <ArrowRight /></b>
       </Link>

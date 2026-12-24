@@ -1,13 +1,12 @@
 import { useState, useRef } from "react";
-import { Link } from "react-router";
 import { motion } from "motion/react";
 import { Check, Play, RotateCcw, Share2, X } from "lucide-react";
 import type { Project } from "../data/site";
 
 const examples = {
-  dallimo: { title: "코스 인증", href: "verify", Demo: Course },
-  memme: { title: "링크 공유", href: "share", Demo: Share },
-  eventory: { title: "한글 태그 입력", href: "hashtag", Demo: Hashtags },
+  dallimo: { title: "코스 인증", Demo: Course },
+  memme: { title: "링크 공유", Demo: Share },
+  eventory: { title: "한글 태그 입력", Demo: Hashtags },
 };
 
 export function ProjectPreview({ project }: { project: Project }) {
@@ -26,7 +25,6 @@ export function ProjectPreview({ project }: { project: Project }) {
         {open && <motion.section className="example" aria-label={example.title + " 예시"} initial={{opacity:0}} animate={{opacity:1}}>
           <h2>{example.title} 예시</h2>
           <example.Demo />
-          <Link className="more" to={"/work/" + project.slug + "/" + example.href} viewTransition>구현 과정 보기</Link>
         </motion.section>}
       </>}
     </div>

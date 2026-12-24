@@ -69,7 +69,6 @@ export function CodeMark(){
     </div>
     <div className="art-tools" role="group" aria-label="3D 그래픽" aria-hidden={!scene}>
       {scene && <>
-        <span lang="en">Three.js / GLSL</span>
         <button className="grid-art" aria-pressed={grid} onClick={() => setGrid(g => !g)}>
           <Box size={17} aria-hidden/>격자 보기
         </button>

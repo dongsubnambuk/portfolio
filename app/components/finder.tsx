@@ -1,15 +1,15 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router";
 import { ArrowUpRight, Search, X } from "lucide-react";
-import { MENU, casesOf } from "../data/menu";
+import { notesOf } from "../data/site";
+import { projects } from "../data/atlas";
 
-const entries = MENU.flatMap((p) => {
-  const base = "/work/" + p.slug;
-  return [
-    { href: base, title: p.name, description: p.description, keywords: [p.groupTitle, p.context, ...p.tools, p.scope].join(" ") },
-    ...casesOf(p.slug).map(n => ({ href: base + "/" + n.slug, title: n.title, description: p.name, keywords: n.topic })),
-  ];
-});
+const entries = projects.map(p => ({
+  href: "/work/" + p.slug,
+  title: p.name,
+  description: p.description,
+  keywords: [p.groupTitle, p.context, ...p.tools, p.scope, p.headline, p.topic, p.problem, p.cause, p.strategy, p.solution, ...p.results, p.service, ...notesOf(p.slug).map(note => note.topic)].join(" "),
+}));
 const normalize = (s: string) => s.toLowerCase().replace(/\s/g, "");
 
 export function Finder({ dialog }: { dialog: React.RefObject<HTMLDialogElement | null> }) {
@@ -18,7 +18,7 @@ export function Finder({ dialog }: { dialog: React.RefObject<HTMLDialogElement |
   const { pathname } = useLocation();
   const results = entries.filter(e => query.trim()
     ? normalize([e.title, e.description, e.keywords].join(" ")).includes(normalize(query))
-    : e.href.split("/").length === 3);
+    : true);
 
   useEffect(() => {
     dialog.current?.close();
@@ -34,7 +34,7 @@ export function Finder({ dialog }: { dialog: React.RefObject<HTMLDialogElement |
   }, [dialog, pathname]);
 
   return (
-    <dialog className="finder" ref={dialog} aria-label="프로젝트와 개발 사례 검색"
+    <dialog className="finder" ref={dialog} aria-label="프로젝트 검색"
       onClick={e => { if (e.target === e.currentTarget) dialog.current?.close(); }}
       onClose={() => setQuery("")}>
       <div onKeyDown={e => {
@@ -55,7 +55,7 @@ export function Finder({ dialog }: { dialog: React.RefObject<HTMLDialogElement |
       }}>
         <div className="search-field">
           <Search size={21} aria-hidden />
-          <input ref={input} type="search" aria-label="검색어" placeholder="프로젝트, 기술, 개발 사례 검색…" value={query} onChange={e => setQuery(e.target.value)} />
+          <input ref={input} type="search" aria-label="검색어" placeholder="프로젝트, 기술, 해결한 문제 검색…" value={query} onChange={e => setQuery(e.target.value)} />
           <button className="icon-button" aria-label="검색 닫기" onClick={() => dialog.current?.close()}><X /></button>
         </div>
         <ul className="results" key={query}>

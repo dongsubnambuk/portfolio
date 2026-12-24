@@ -75,8 +75,7 @@ export default function App() {
           <svg className="mark" viewBox="0 0 40 40" width="34" height="34" fill="none" stroke="currentColor" strokeWidth="3" aria-hidden>
             <path d="M20 14C34 14 44 22 35 30S14 26 8 16 9 1 18 4 28 18 24 28 12 40 6 33 6 14 20 14Z"/>
           </svg>
-          <span>서동섭</span>
-          {pathname === "/" ? <span lang="en" className="role">Dongseop Seo</span> : <span className="role">웹·앱 개발자</span>}
+          {pathname === "/" ? <span lang="en">Dongseop Seo</span> : <><span>서동섭</span><span className="role">프론트엔드 개발자</span></>}
         </Link>
         <nav aria-label="메뉴">
           <NavLink to="/work" viewTransition>프로젝트</NavLink>

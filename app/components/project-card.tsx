@@ -1,22 +1,25 @@
-import { Link } from "react-router";
+import { Link, useLocation } from "react-router";
 import { ArrowUpRight } from "lucide-react";
+import { stories } from "../data/atlas";
 import type { MENU } from "../data/menu";
 
 export type Entry = typeof MENU[number];
 
-export function ProjectCard({ project: p }: { project: Entry }) {
+export function ProjectCard({ project: p, home = false }: { project: Entry; home?: boolean }) {
+  const { search } = useLocation();
+  const Title = home ? "h4" : "h3";
   return (
-    <Link className="project-card" to={"/work/" + p.slug} viewTransition>
+    <Link className={home ? "feature-link" : "project-card"} to={"/work/" + p.slug}
+      state={{ from: home ? "/#" + p.slug : "/work" + search }} viewTransition>
       <div className="cover">
         <img style={{ viewTransitionName:"cover-" + p.slug }} src={import.meta.env.BASE_URL + "art/" + p.slug + ".webp"} alt="" width="887" height="437" loading="lazy" draggable={false} />
       </div>
-      <div className="card-name"><h3 style={{viewTransitionName:"project-" + p.slug}}>{p.name}</h3><ArrowUpRight size={21} /></div>
+      <div className="card-name">
+        <Title style={{viewTransitionName:"project-" + p.slug}}>{p.name}</Title>
+        <ArrowUpRight size={21} aria-hidden />
+      </div>
       <p className="project-description">{p.description}</p>
-      <dl className="card-facts">
-        <div><dt>역할</dt><dd>{p.role}</dd></div>
-        <div><dt>기여</dt><dd>{p.scope}</dd></div>
-        {p.groupId !== "company" && <div><dt>기술</dt><dd>{p.tools.join(" · ")}</dd></div>}
-      </dl>
+      <p className="card-story">{stories[p.slug].headline}</p>
     </Link>
   );
 }

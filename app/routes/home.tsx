@@ -1,46 +1,142 @@
-import { ArrowRight, ArrowUpRight, BookOpen } from "lucide-react";
-import { Link } from "react-router";
-import { Desk } from "../components/desk";
-import { ProjectCard } from "../components/project-card";
-import { Rail } from "../components/rail";
-import { featuredProjects, MENU } from "../data/menu";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { Link, useNavigate, useSearchParams } from "react-router";
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, Box, PenLine } from "lucide-react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AtlasScroll } from "../components/atlas-scroll";
+import { NameSculpture } from "../components/name-sculpture";
+import { projectUrl, fromIndex, projects } from "../data/atlas";
 import { pageMeta, site } from "../data/site";
 
 export const meta = () => pageMeta(site.title, site.intro);
-const projects = [...featuredProjects, ...MENU.filter(p => !featuredProjects.includes(p))];
+const subscribe = () => () => {};
 
 export default function Home() {
+  const navigate = useNavigate();
+  const [params] = useSearchParams();
+  const mounted = useSyncExternalStore(subscribe, () => true, () => false);
+  const reduced = useReducedMotion();
+  const [preference, setPreference] = useState<boolean | null>(null);
+  const [unavailable, setUnavailable] = useState(false);
+  const fail = useCallback(() => setUnavailable(true), []);
+  const enabled = mounted && !unavailable && (preference ?? !reduced);
+  const selected = mounted ? projects.findIndex(p => p.slug === params.get("project")) : -1;
+  const project = projects[selected];
+  const dial = useRef<HTMLElement>(null);
+  const touch = useRef<{x:number;y:number} | null>(null);
+
+  useEffect(() => {
+    try {
+      const mode = localStorage.getItem("lettering");
+      if (mode) setPreference(mode === "on");
+    } catch { /* Storage is optional. */ }
+  }, []);
+  useEffect(() => {
+    const nav = dial.current!;
+    const target = nav.querySelector<HTMLElement>('[aria-current="true"]');
+    const center = (animate: boolean) => {
+      let left = 0;
+      if (target) {
+        // 두 칸만 보이는 화면에서는 팜톡톡과 영농일지를 같은 쪽에 둔다.
+        left = target.offsetWidth * 2 >= nav.clientWidth - 1
+          ? Math.floor(selected / 2) * nav.clientWidth
+          : target.offsetLeft + (target.offsetWidth - nav.clientWidth) / 2;
+      }
+      nav.scrollTo({ left, behavior: animate && !reduced ? "smooth" : "instant" });
+    };
+    center(true);
+    let width = nav.clientWidth;
+    const observer = new ResizeObserver(() => {
+      if (width === nav.clientWidth) return;
+      width = nav.clientWidth;
+      center(false);
+    });
+    observer.observe(nav);
+    return () => observer.disconnect();
+  }, [selected,reduced]);
+
+  function step(by: number) {
+    const next = selected < 0 ? (by > 0 ? 0 : projects.length - 1) : fromIndex(selected + by);
+    navigate(projectUrl(next), {preventScrollReset:true,replace:selected >= 0});
+  }
+  function toggle() {
+    setPreference(!enabled);
+    try { localStorage.setItem("lettering", enabled ? "off" : "on"); } catch { /* private mode */ }
+  }
+
   return (
-    <main id="main" className="home">
-      <div className="hero">
-        <div className="identity page-width">
-          <header>
-            <h1 tabIndex={-1}>안녕하세요,<br />개발자 서동섭입니다<span className="cursor" aria-hidden="true" /></h1>
-            <p className="hero-copy">{site.intro}</p>
-            <div className="socials">
-              <a href={site.github} target="_blank" rel="noreferrer">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                  <path d="M12 .6a11.6 11.6 0 0 0-3.67 22.61c.58.11.79-.25.79-.56v-2.16c-3.23.7-3.91-1.37-3.91-1.37-.52-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.71.08-.71 1.17.08 1.78 1.2 1.78 1.2 1.03 1.78 2.72 1.27 3.38.97.11-.75.41-1.27.74-1.56-2.57-.29-5.27-1.28-5.27-5.72 0-1.27.45-2.3 1.19-3.11-.12-.29-.51-1.47.12-3.07 0 0 .97-.31 3.19 1.19a11.12 11.12 0 0 1 5.81 0c2.22-1.5 3.19-1.19 3.19-1.19.63 1.6.23 2.78.11 3.07a4.48 4.48 0 0 1 1.2 3.11c0 4.46-2.72 5.43-5.3 5.72.42.36.78 1.06.78 2.14v3.19c0 .31.21.68.8.56A11.6 11.6 0 0 0 12 .6Z" />
-                </svg>GitHub<ArrowUpRight size={16}/><span className="sr"> 새 창</span>
-              </a>
-              <a href={site.blog} target="_blank" rel="noreferrer"><BookOpen size={19} />블로그<ArrowUpRight size={16}/><span className="sr"> 새 창</span></a>
-            </div>
-          </header>
-          <Desk />
+    <AtlasScroll mounted={mounted} selected={selected}>
+      <main id="main" className="home" data-selection={project?.slug ?? "home"}
+        onKeyDown={e => {
+          if (e.altKey || e.ctrlKey || e.metaKey) return;
+          if (e.key === "Escape" && project) navigate("/", {preventScrollReset:true});
+          if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+            e.preventDefault();
+            step(e.key === "ArrowRight" ? 1 : -1);
+          }
+        }}>
+        <div className="field"
+          onTouchCancel={() => { touch.current = null; }}
+          onTouchStart={e => {
+            const p = e.touches[0];
+            touch.current = e.touches.length === 1 ? {x:p.clientX,y:p.clientY} : null;
+          }}
+          onTouchEnd={e => {
+            if (!touch.current) return;
+            const dx = e.changedTouches[0].clientX - touch.current.x;
+            const dy = e.changedTouches[0].clientY - touch.current.y;
+            if (Math.abs(dx)>55 && Math.abs(dx)>Math.abs(dy)*1.6) step(dx<0?1:-1);
+            touch.current=null;
+          }}>
+          <NameSculpture selected={selected} enabled={enabled} onUnavailable={fail}/>
+          <div className="identity page-width" aria-live="polite">
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div key={project?.slug ?? "intro"} className={project ? "project-focus" : "intro"}
+                initial={{ opacity:0, y:12 }} animate={{opacity:1,y:0}} exit={{opacity:0,y:-8}}
+                transition={{duration: reduced ? 0 : .24, ease:"easeOut"}}>
+                {project ? <>
+                  <Link to="/" className="return" preventScrollReset><ArrowLeft size={17}/> 소개로 돌아가기</Link>
+                  <div className="byline"><h1 tabIndex={-1}>{project.name}</h1><p>{project.scope}</p></div>
+                  <h2 className="question">{project.question}</h2>
+                  <p className="decision">{project.decision}</p>
+                  <div className="story-links">
+                    <Link to={"/work/" + project.slug + "/" + project.note} className="explore" viewTransition>{project.link} <ArrowUpRight size={18}/></Link>
+                    <Link to={"/work/" + project.slug} className="project-link" aria-label="프로젝트 자세히 보기" viewTransition>프로젝트 보기</Link>
+                  </div>
+                </> : <>
+                  <h1 className="hero-copy" tabIndex={-1} aria-label={"웹·앱 개발자 서동섭입니다. " + site.intro}>{site.intro}</h1>
+                  <div className="story-links">
+                    <Link to={projectUrl(0)} className="explore" preventScrollReset>첫 사례 보기 <ArrowDown size={18}/></Link>
+                    <Link to="/work" className="project-link" viewTransition>전체 프로젝트</Link>
+                  </div>
+                </>}
+              </motion.div>
+            </AnimatePresence>
+          </div>
         </div>
-      </div>
-      <section className="showcase page-width" aria-labelledby="showcase-heading">
-        <Rail label="프로젝트" title={<h2 id="showcase-heading">
-          <svg width="33" height="29" viewBox="0 0 22 18" aria-hidden shapeRendering="crispEdges">
-            <path fill="#152454" d="M1 0h8v1h2v1h9v1h1v4h1v5h-1v5h-1v1H1v-1H0V1h1z"/>
-            <path fill="#ffc34d" d="M1 1h8v1h1v1h10v3H3v4H2v4H1z"/>
-            <path fill="#fff" d="M4 4h14v2H4z"/>
-            <path fill="#ffdc62" d="M4 7h17v4h-1v5H3v-4h1z"/><path fill="#eb9532" d="M3 16h17v1H2v-3h1z"/>
-          </svg>프로젝트</h2>}
-          action={<Link className="see-all" to="/work" viewTransition>전체 보기<ArrowRight size={17} /></Link>}>
-          {projects.map(project => <li key={project.slug}><ProjectCard project={project} compact /></li>)}
-        </Rail>
-      </section>
-    </main>
+        <section className="showcase page-width" aria-label="프로젝트 탐색">
+          <div className="story-nav">
+            <h2><PenLine size={18} aria-hidden/> {project?.groupTitle ?? "프로젝트"}</h2>
+            {mounted && <span className="scroll-guide">
+              {project ? <>{selected + 1} / {projects.length}</> : <><ArrowDown size={15} aria-hidden/>스크롤로 넘기기</>}
+            </span>}
+            <button type="button" className="mode" onClick={toggle} disabled={unavailable}
+              aria-label={unavailable ? "3D를 지원하지 않아 기본 화면으로 표시 중" : enabled ? "3D 글자 끄기" : "3D 글자 켜기"} aria-pressed={enabled}>
+              <Box size={16}/>{unavailable ? "기본 화면" : "3D 글자"}<i/>
+            </button>
+          </div>
+          <div className="navigation">
+            <button className="rotate" aria-label="이전 프로젝트" onClick={() => step(-1)}><ArrowLeft size={21}/></button>
+            <nav className="dial" ref={dial} aria-label="이름으로 프로젝트 탐색">
+              {projects.map((p,i) => <Link key={p.slug} to={projectUrl(i)} replace={!!project} preventScrollReset
+                  data-group={p.groupId} aria-label={p.groupTitle + " " + p.name}
+                  aria-current={i===selected ? "true" : undefined}>
+                <span aria-hidden="true">{p.letter}</span>{p.name}
+              </Link>)}
+            </nav>
+            <button className="rotate" aria-label="다음 프로젝트" onClick={() => step(1)}><ArrowRight size={21}/></button>
+          </div>
+        </section>
+      </main>
+    </AtlasScroll>
   );
 }

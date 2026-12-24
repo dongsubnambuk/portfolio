@@ -1,19 +1,17 @@
 @font-face{font-family:"Portfolio Sans";src:url(/fonts/portfolio-subset.woff2) format("woff2");font-weight:45 920;font-display:swap}
 @font-face{font-family:"Pretendard Variable";src:url(/fonts/PretendardVariable.woff2) format("woff2");font-weight:45 920;font-display:swap}
-@font-face{font-family:Galmuri;src:url(/fonts/Galmuri11-Bold.woff2) format("woff2");font-weight:700;font-display:swap}
 :root{
   color-scheme:light;
-  --canvas:#fff;--surface:#fff;--ink:#141d31;--ink-2:#263451;--soft:#536078;
-  --line:#dce3ef;--panel:#f0f4fb;--panel-2:#dce9ff;--point:#1756dc;
-  --point-dark:#bcd5ff;--deep:#152347;--sky:#f3f7ff;--dot:#cfddf5;
-  --page-gutter:max(clamp(20px,7.5vw,176px),(100% - 2240px)/2);
+  --canvas:#fafaf9;--surface:#fff;--ink:#111a26;--ink-2:#243044;--soft:#505e70;
+  --line:#d5dbe1;--panel:#edf1f5;--panel-2:#dce6ee;--point:#9d4105;
+  --point-dark:#ffbc88;--deep:#101e31;
+  --page-gutter:max(clamp(20px,6vw,146px),(100% - 2240px)/2);
   --gut:var(--page-gutter);--ease:cubic-bezier(.16,.9,.24,1);
 }
 :root[data-theme=night]{
   color-scheme:dark;
-  --canvas:#121925;--surface:#1d283b;--ink:#f1f6ff;--ink-2:#d7e2ff;--soft:#afbed8;
-  --line:#354258;--panel:#202f48;--panel-2:#2e4366;--point:#91beff;
-  --sky:#151f32;--dot:#314260;--deep:#243756;
+  --canvas:#070e19;--surface:#101c2d;--ink:#f5f7fb;--ink-2:#dde8f9;--soft:#adbdcf;
+  --line:#253246;--panel:#111f31;--panel-2:#21344a;--point:#ffab70;--deep:#1b2e46;
 }
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:clamp(72px,6vw,102px)}
@@ -26,7 +24,7 @@ a{color:inherit;text-decoration:none}
 button,select,textarea,input{font:inherit;letter-spacing:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--point);outline-offset:3px}
-::selection{background:#1756dc;color:#fff}
+::selection{background:#ffae72;color:#091224}
 svg,img{display:block;max-width:100%}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .skip{position:fixed;left:12px;top:-80px;z-index:21;background:var(--deep);color:#fff;padding:12px 18px;border-radius:12px}.skip:focus{top:10px}

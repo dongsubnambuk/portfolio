@@ -1,3 +1,4 @@
+import { letters, nameBox } from "../data/letters";
 import { Link } from "react-router";
 import { findProject, pageMeta, site } from "../data/site";
 
@@ -28,7 +29,9 @@ export default function Profile() {
       <header className="page-heading">
         <h1 tabIndex={-1}>이력</h1>
         <p>서동섭 · 웹·앱 개발자</p>
-        <img className="profile-cover" src="/art/profile.webp" width="623" height="412" alt="" />
+        <svg className="profile-cover" viewBox={nameBox} aria-hidden="true">
+          {letters.map((d,i) => <path key={i} d={d} fillRule="evenodd" fill={i === 0 ? "var(--point)" : "currentColor"}/>)}
+        </svg>
       </header>
       <div>
         <section><h2>경력과 개인 개발</h2><Entry i={0} /><Entry i={1} /></section>

@@ -1,12 +1,15 @@
-import { Search, Moon, Sun } from "lucide-react";
+import { Search, Moon, Sun, ArrowUpRight } from "lucide-react";
 import { Finder } from "./components/finder";
 import { MotionConfig } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { Link, Links, Meta, NavLink, Outlet, Scripts, ScrollRestoration, useLocation } from "react-router";
 import type { ReactNode } from "react";
 import { site } from "./data/site";
+import "@fontsource-variable/manrope";
 import "./styles.css";
 import "./studio.css";
+// 뒤로 가기에서 스크롤 복원 전에 홈의 각 지점 높이가 정해져 있어야 한다.
+import "./routes/atlas.css";
 
 export const links = () => [
   { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
@@ -19,11 +22,11 @@ export function Layout({ children }: { children: ReactNode }) {
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <meta name="theme-color" content="#ffffff" suppressHydrationWarning />
+        <meta name="theme-color" content="#070e19" suppressHydrationWarning />
         <script dangerouslySetInnerHTML={{ __html: `try {
-          if (localStorage.getItem("theme") === "night") {
+          if (localStorage.getItem("theme") !== "day") {
             document.documentElement.dataset.theme = "night";
-            document.querySelector('meta[name="theme-color"]').content = "#121925";
+            document.querySelector('meta[name="theme-color"]').content = "#070e19";
           }
         } catch {}` }} />
         <Meta />
@@ -42,13 +45,15 @@ export default function App() {
   const { pathname } = useLocation();
   const first = useRef(true);
   const dialog = useRef<HTMLDialogElement>(null);
-  const [dark, setDark] = useState(false);
+  const [dark, setDark] = useState(true);
   useEffect(() => { setDark(document.documentElement.dataset.theme === "night"); }, []);
   const search = () => dialog.current?.showModal();
+  useEffect(() => {
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", pathname === "/" || dark ? "#070e19" : "#fafaf9");
+  }, [dark,pathname]);
   const toggleTheme = () => {
     const theme = dark ? "day" : "night";
     document.documentElement.dataset.theme = theme;
-    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#ffffff" : "#121925");
     setDark(!dark);
     try { localStorage.setItem("theme", theme); } catch { /* 저장을 차단한 경우 현재 탭에만 적용 */ }
   };
@@ -63,26 +68,27 @@ export default function App() {
   return (
     <MotionConfig reducedMotion="user">
       <a className="skip" href="#main">본문으로 건너뛰기</a>
-      <header className="top">
+      <header className="top" data-home={pathname === "/"}>
         <Link className="brand" aria-label="서동섭 홈" to="/" viewTransition>
-          <img src="/favicon.svg" width="33" height="30" alt="" /><span>dongseop</span>
+          <img src="/favicon.svg" width="38" height="38" alt="" /><span>서동섭</span><span className="role">웹·앱 개발자</span>
         </Link>
         <nav aria-label="메뉴">
-          <NavLink to="/" end viewTransition>홈</NavLink>
           <NavLink to="/work" viewTransition>프로젝트</NavLink>
           <NavLink to="/profile" viewTransition>이력</NavLink>
+          <a className="external" href={site.blog} target="_blank" rel="noreferrer">블로그 <ArrowUpRight size={15}/><span className="sr"> 새 창</span></a>
+          <a className="external" href={site.github} target="_blank" rel="noreferrer">GitHub <ArrowUpRight size={15}/><span className="sr"> 새 창</span></a>
         </nav>
         <div className="tools">
           <button className="icon-button" aria-label="검색" aria-keyshortcuts="Control+k Meta+k" title="검색 (Ctrl+K)" onClick={search}><Search size={21} /></button>
-          <button className="icon-button" aria-label={dark ? "밝은 테마" : "어두운 테마"} onClick={toggleTheme}>{dark ? <Sun size={21} /> : <Moon size={21} />}</button>
+          {pathname !== "/" && <button className="icon-button" aria-label={dark ? "밝은 테마" : "어두운 테마"} onClick={toggleTheme}>{dark ? <Sun size={21} /> : <Moon size={21} />}</button>}
         </div>
       </header>
       <Finder dialog={dialog} />
-      <Outlet context={{ search, toggleTheme, dark }} />
-      <footer className="end">
+      <Outlet />
+      {pathname !== "/" && <footer className="end">
         <p>{site.name}</p>
         <p className="out">{out}</p>
-      </footer>
+      </footer>}
     </MotionConfig>
   );
 }

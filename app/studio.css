@@ -8,8 +8,12 @@ button{border:0;padding:0;background:none}
 .top,.end{padding-inline:var(--page-gutter);display:flex;align-items:center}
 .top{position:sticky;top:0;z-index:20;min-height:clamp(70px,5.6vw,94px);background:var(--canvas);border-bottom:1px solid var(--line);view-transition-name:top}
 .top a,.tools,.top nav,.end a,.out{display:flex;align-items:center;min-height:44px}
-.brand{gap:11px;margin-right:auto;font:700 clamp(19px,1.54vw,26px)/1 Galmuri,sans-serif;letter-spacing:-.045em}
-.brand img{width:1.58em;height:auto}
+.brand{gap:10px;margin-right:auto;font-size:clamp(19px,1.48vw,26px);line-height:1;font-weight:740;letter-spacing:-.04em}
+.brand img{width:1.9em;height:auto;transition:transform .6s var(--ease)}
+.brand:hover img{transform:translateY(-2px)}
+.top .external{gap:5px}
+.brand .role{font-size:14px;color:var(--soft);letter-spacing:-.01em;font-weight:480;padding-left:4px}
+@media(max-width:810px){.brand .role{display:none}}
 .top nav{gap:clamp(22px,2.6vw,48px);font-size:clamp(16px,1.2vw,20px);font-weight:650}
 .top nav a:hover,.top nav [aria-current],.end a:hover,.brand:hover{color:var(--point)}
 .tools{margin-inline:clamp(12px,2vw,36px) -11px;gap:2px}
@@ -31,41 +35,11 @@ body:has(dialog[open]){overflow:hidden}
 .results svg{flex:none}
 .empty{padding:24px 14px}
 
-/* 작업실 */
-.hero{background-color:var(--sky);background-image:radial-gradient(var(--dot) .85px,transparent 1px);background-size:20px 20px;border-bottom:1px solid var(--line)}
-.identity{display:grid;grid-template-columns:54% 46%;align-items:center;padding-block:clamp(44px,4.4vw,90px)}
-.identity h1{font:700 clamp(33px,3.82vw,96px)/1.36 Galmuri,sans-serif;letter-spacing:-.055em}
-.cursor{background:#326cff;display:inline-block;width:.46em;height:.9em;margin-left:.15em;vertical-align:-.03em;animation:blink .96s steps(1) 4}
-@keyframes blink{50%{opacity:0}}
-.hero-copy{margin-top:clamp(15px,1.45vw,28px);font-size:clamp(17px,1.42vw,28px);color:var(--ink-2);font-weight:510;line-height:1.55;letter-spacing:-.03em;text-wrap:pretty}
-.socials{display:flex;gap:12px;margin-top:clamp(22px,2.4vw,42px)}
-.socials a{display:inline-flex;align-items:center;gap:9px;border:1px solid var(--line);border-radius:9px;min-height:clamp(46px,3.5vw,60px);padding-inline:clamp(16px,1.45vw,28px);font-size:clamp(16px,1.13vw,20px);font-weight:660;background:var(--surface);transition:transform .2s var(--ease)}
-.socials a:first-child{color:#fff;background:#18243e;border-color:#18243e}
-[data-theme=night] .socials a:first-child{background:#2a53ae;border-color:#4271dc}
-.socials a:hover{transform:translateY(-3px);border-color:var(--point)}
-.desk{position:relative;width:94%;justify-self:center;isolation:isolate}
-.desk img{width:100%;height:auto;position:relative;user-select:none}
-[data-theme=night] .desk img{filter:brightness(.78) saturate(.87)}
-.spot{position:absolute;min-height:44px;min-width:44px;border-radius:10px}
-.spot span{position:absolute;bottom:100%;left:50%;transform:translate(-50%,4px);opacity:0;white-space:nowrap;color:white;font-size:14px;font-weight:600;background:#14213f;padding:5px 11px;border-radius:7px;pointer-events:none;transition:opacity .16s,transform .16s}
-.spot:hover span,.spot:focus-visible span{opacity:1;transform:translate(-50%,-4px)}
-.lamp{inset:2% 66% 74% 9%}
-.monitor{inset:9% 40% 59% 36%}
-.cat{inset:36% 10% 42% 66%}
-.cat svg{position:absolute;top:8%;left:45%;width:26%;pointer-events:none}
-.cat:active span{opacity:0}
-.spark{position:absolute;background:#417aff;clip-path:polygon(40% 0,60% 0,60% 26%,73% 26%,73% 40%,100% 40%,100% 60%,73% 60%,73% 74%,60% 74%,60% 100%,40% 100%,40% 74%,27% 74%,27% 60%,0 60%,0 40%,27% 40%,27% 26%,40% 26%);width:5%;aspect-ratio:1;pointer-events:none}
-.s1{top:3%;left:-3%}.s2{top:13%;left:-6%;width:2.5%;background:#ffa92b}.s3{right:-6%;top:29%;background:#ffb920}
-
 /* 드래그와 키보드로 탐색하는 프로젝트 및 앱 화면 */
-.showcase,.directory{padding-block:clamp(32px,3vw,66px) clamp(50px,5vw,96px)}
+.directory{padding-block:clamp(32px,3vw,66px) clamp(50px,5vw,96px)}
 .rail-header,.rail-header h2,.rail-controls,.see-all,.card-name,.filters,.filters nav,.filters a{display:flex;align-items:center}
 .rail-header{gap:clamp(12px,1.7vw,28px);margin-bottom:clamp(14px,1.25vw,24px)}
 .rail-header>div:first-child{margin-right:auto}
-.showcase h2{gap:12px;font-size:clamp(26px,2.05vw,42px);font-weight:770}
-.showcase h2 svg{width:1.14em;height:auto}
-.see-all{gap:6px;font-weight:620;min-height:44px;font-size:clamp(15px,1.14vw,20px)}
-.see-all:hover{color:var(--point)}
 .rail-controls{gap:8px;flex:none}
 .rail-controls button{border:1px solid var(--line)}
 .rail-controls button:hover:enabled{background:var(--panel);color:var(--point);border-color:var(--point)}
@@ -78,7 +52,7 @@ body:has(dialog[open]){overflow:hidden}
 .track :is(a,button):focus-visible{outline-offset:-3px;border-radius:12px}
 .track img{user-select:none;-webkit-user-drag:none}
 .project-card{display:block;height:100%}
-.cover{border-radius:14px;overflow:hidden;aspect-ratio:1.94;background:var(--panel)}
+.cover{border-radius:10px;overflow:hidden;aspect-ratio:1.94;background:var(--panel)}
 .cover img{width:100%;height:100%;object-fit:cover;transition:transform .55s var(--ease)}
 .card-name{margin-top:16px;gap:12px}
 .card-name :is(h2,h3){font-size:clamp(23px,1.8vw,35px);font-weight:760}
@@ -98,7 +72,11 @@ body:has(dialog[open]){overflow:hidden}
 .filters a{gap:6px;font-weight:650;min-height:44px;color:var(--soft)}
 .filters a:hover,.filters a[aria-current]{color:var(--point)}
 .filters small{font-variant-numeric:tabular-nums;font-weight:550}
-.directory .project-list{padding-top:26px}
+.project-section{padding-top:clamp(24px,2.4vw,42px)}
+.project-section+.project-section{margin-top:clamp(36px,4vw,72px);border-top:1px solid var(--line)}
+.project-section>h2{font-size:clamp(26px,2.3vw,44px);margin-bottom:clamp(18px,1.6vw,30px)}
+.project-section>h2 span{margin-left:12px;color:var(--soft);font-size:.65em;font-weight:550}
+@media(min-width:1101px){[data-group=company] .project-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .project-list li{scroll-margin-top:30px}
 .project-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px clamp(18px,2vw,40px)}
 [data-layout=list] .project-list{grid-template-columns:1fr;gap:0}
@@ -111,12 +89,9 @@ body:has(dialog[open]){overflow:hidden}
 @media(max-width:1100px){
   :root{--page-gutter:5vw}
   .project-list{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .hero-copy{max-width:95%}
 }
 @media(max-width:900px){
   .rail{--slides:2}
-  .identity h1{font-size:4.1vw}
-  .hero-copy{font-size:16px}
   .filters{font-size:16px}
 }
 @media(max-width:720px){
@@ -125,12 +100,6 @@ body:has(dialog[open]){overflow:hidden}
   .top nav{gap:18px;font-size:15px}
   .tools{margin-left:10px;gap:0}
   .tools::before{display:none}
-  .identity{grid-template-columns:1fr;padding-block:34px 26px;gap:26px}
-  .identity h1{font-size:clamp(26px,7.6vw,42px)}
-  .hero-copy{margin-top:12px;max-width:100%;font-size:clamp(15px,3.85vw,18px)}
-  .socials{margin-top:18px;gap:10px}
-  .socials a{padding-inline:14px;min-height:44px;font-size:15px;gap:7px}
-  .desk{width:min(84%,335px)}
   .project-list{grid-template-columns:1fr}
   .filters{margin-top:14px}
   .filters a{gap:3px}
@@ -140,14 +109,9 @@ body:has(dialog[open]){overflow:hidden}
   .gallery .rail{--space:14px}
 }
 @media(max-width:560px){
-  .brand span{display:none}
+  .top .external:nth-child(3){display:none}
   .brand img{width:30px}
   .top nav{gap:clamp(10px,4.6vw,22px)}
-  .showcase{padding-top:22px}
-  .showcase h2{font-size:22px;gap:8px}
-  .showcase .rail{--slides:1.12;--space:15px;margin-right:calc(-1 * var(--page-gutter))}
-  .see-all{font-size:14px;gap:4px}
-  .see-all svg{display:none}
   .rail-header{gap:8px;margin-bottom:12px}
   .rail-controls{gap:4px}
   .card-name{margin-top:12px}
@@ -156,9 +120,12 @@ body:has(dialog[open]){overflow:hidden}
   .resume>header{grid-template-columns:1fr}
   .resume .profile-cover{grid-column:auto;grid-row:auto;margin-top:20px}
 }
+@media(max-width:450px){
+  .top[data-home=false] .external{display:none}
+}
 @media(max-width:380px){
   .filters nav:first-child{gap:12px}
   .filters nav:first-child small{display:none}
-  .showcase h2 svg{display:none}
+  .top .external{display:none}
 }
-@media(prefers-reduced-motion:reduce){.cursor{animation:none}.cover img,.socials a,.spot span{transition:none}}
+@media(prefers-reduced-motion:reduce){.cover img,.brand img{transition:none}}

@@ -10,6 +10,10 @@ export const meta = () => pageMeta("프로젝트", "회사·개인·팀 프로�
 
 // 정적 HTML에는 전체 목록이 있다. 첫 렌더를 맞춘 뒤 공유 주소의 선택을 적용한다.
 const subscribe = () => () => {};
+const sections = [
+  { id: "company", title: "회사 프로젝트", projects: MENU.filter(p => p.groupId === "company") },
+  { id: "independent", title: "개인·팀 프로젝트", projects: MENU.filter(p => p.groupId !== "company") },
+];
 
 export default function Projects() {
   const hydrated = useSyncExternalStore(subscribe, () => true, () => false);
@@ -17,7 +21,7 @@ export default function Projects() {
   const reduced = useReducedMotion();
   const list = hydrated && params.get("view") === "list";
   const selected = hydrated ? projectGroups.find(g => g.id === params.get("group")) : undefined;
-  const visible = selected?.projects ?? MENU;
+  const visible = selected ? [selected] : sections;
   function url(group?: string, rows = list) {
     const q = new URLSearchParams();
     if (group) q.set("group", group);
@@ -42,14 +46,19 @@ export default function Projects() {
           </nav>
         </div>
       </header>
-      <ul className="project-list" aria-label={selected?.title ?? "전체 프로젝트"}>
-        {visible.map(project => (
-          <motion.li layout={!reduced && "position"} transition={{ duration: .32, ease: [.2,.8,.2,1] }}
-            key={project.slug} id={projectGroups.find(g => g.projects[0] === project)?.id}>
-            <ProjectCard project={project} />
-          </motion.li>
-        ))}
-      </ul>
+      {visible.map(({ id, title, projects }) => (
+        <section key={id} className="project-section" data-group={id} aria-labelledby={id + "-title"}>
+          <h2 id={id + "-title"}>{title}{id === "company" && <span>유비엔</span>}</h2>
+          <ul className="project-list">
+            {projects.map(project => (
+              <motion.li layout={!reduced && "position"} transition={{ duration: .32, ease: [.2,.8,.2,1] }}
+                key={project.slug} id={projectGroups.find(g => g.projects[0] === project)?.id}>
+                <ProjectCard project={project} showGroup={id === "independent"} />
+              </motion.li>
+            ))}
+          </ul>
+        </section>
+      ))}
     </main>
   );
 }

@@ -6,7 +6,7 @@ import { MENU, casesOf } from "../data/menu";
 const entries = MENU.flatMap((p) => {
   const base = "/work/" + p.slug;
   return [
-    { href: base, title: p.name, description: p.description, keywords: p.tools.join(" ") + " " + p.scope },
+    { href: base, title: p.name, description: p.description, keywords: [p.groupTitle, p.context, ...p.tools, p.scope].join(" ") },
     ...casesOf(p.slug).map(n => ({ href: base + "/" + n.slug, title: n.title, description: p.name, keywords: n.topic })),
   ];
 });

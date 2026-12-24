@@ -18,7 +18,7 @@ export function ProjectPreview({ project }: { project: Project }) {
     <div className="work-preview" onKeyDown={e => {
       if (open && e.key === "Escape") { setOpen(false); button.current?.focus(); }
     }}>
-      <img className="work-cover" hidden={open} src={"/art/" + project.slug + ".webp"} alt="" width="1024" height="508" fetchPriority="high" />
+      <img className="work-cover" hidden={open} src={"/art/" + project.slug + ".webp"} alt="" width="887" height="437" fetchPriority="high" />
       {example && <>
         <button ref={button} className="try-button" aria-expanded={open} onClick={() => setOpen(!open)}>
           {open ? <><X size={18}/>닫기</> : <><Play size={16} fill="currentColor" />{example.title} 해보기</>}

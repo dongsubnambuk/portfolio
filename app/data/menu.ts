@@ -24,6 +24,9 @@ export const projectGroups = groups.map(({ entries, ...group }) => ({
 
 export const MENU = projectGroups.flatMap((group) => group.projects);
 
+export const featuredGroups = projectGroups.filter(group => group.id !== "team");
+export const featured = featuredGroups.flatMap(group => group.projects);
+
 /** 예전 체험 주소에서도 프로젝트 설명을 볼 수 있게 남긴다. */
 export const legacyTryProjects = ["dallimo", "haeum", "reload"];
 

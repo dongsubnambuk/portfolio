@@ -4,7 +4,7 @@ import { findProject, pageMeta, site } from "../data/site";
 
 export const meta = () => pageMeta("이력", "유비엔 개발 업무와 개인 앱 출시, 기술, 수상과 논문, 활동과 자격을 정리했습니다.");
 
-const related: Record<number, string[]> = { 0: ["farmtalk", "diary"], 1: ["dallimo"] };
+const related: Record<number, string[]> = { 1: ["dallimo"] };
 const SKILLS = [
   ["웹", "React, TypeScript, Next.js", "팜톡톡, AI 영농일지, 이벤토리, 맴매 소개 사이트"],
   ["앱", "React Native, Expo, Swift, Kotlin", "팜톡톡, 달리모, 맴매, 하음"],
@@ -14,6 +14,20 @@ const SKILLS = [
 
 const Entry = ({ i }: { i: number }) => {
   const [title, body] = site.profile[i];
+  if (i === 0) return (
+    <div className="entry career">
+      <h3>{title}</h3>
+      {["farmtalk", "diary"].map(slug => {
+        const project = findProject(slug)!;
+        return <div key={slug}>
+          <Link className="more" to={"/work/" + slug} viewTransition>{project.name}</Link>
+          <span>{project.role}</span>
+          <p>{project.scope}</p>
+          <small>프로젝트 기간 {project.period?.split(" · ").at(-1)}</small>
+        </div>;
+      })}
+    </div>
+  );
   return (
     <div className="entry">
       <h3>{title}</h3>

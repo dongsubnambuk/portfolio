@@ -1,6 +1,7 @@
 import { useState, useRef } from "react";
 import { motion } from "motion/react";
 import { Check, Play, RotateCcw, Share2, X } from "lucide-react";
+import { Picture } from "./picture";
 import type { Project } from "../data/site";
 
 const examples = {
@@ -17,7 +18,12 @@ export function ProjectPreview({ project }: { project: Project }) {
     <div className="work-preview" onKeyDown={e => {
       if (open && e.key === "Escape") { setOpen(false); button.current?.focus(); }
     }}>
-      <img className="work-cover" style={{ viewTransitionName:"cover-" + project.slug }} hidden={open} src={import.meta.env.BASE_URL + "art/" + project.slug + ".webp"} alt="" width="887" height="437" fetchPriority="high" />
+      <div hidden={open} className="preview-art" style={{ viewTransitionName:"cover-" + project.slug }}>
+        <img className="work-cover" src={import.meta.env.BASE_URL + "art/" + project.slug + ".webp"} alt="" width="887" height="437" fetchPriority="high" />
+        {project.images.length > 0 && <div className="preview-shots" aria-hidden>
+          {project.images.slice(0, 2).map(shot => <Picture key={shot.file} shot={shot} width="160px" eager alt="" />)}
+        </div>}
+      </div>
       {example && <>
         <button ref={button} className="try-button" aria-expanded={open} onClick={() => setOpen(!open)}>
           {open ? <><X size={18}/>닫기</> : <><Play size={16} fill="currentColor" />{example.title} 해보기</>}
@@ -74,15 +80,18 @@ function Share() {
 
 function Hashtags() {
   const [value, setValue] = useState("");
-  const [tags, setTags] = useState(["축제"]);
+  const [tags, setTags] = useState<string[]>([]);
   const tag = value.trim().replace(/^#+/, "");
+  const full = tags.length >= 10;
+  const duplicate = tags.includes(tag);
+  const canAdd = !!tag && !duplicate && !full;
   const add = () => {
-    if (!tag || tags.includes(tag)) return;
+    if (!canAdd) return;
     setTags([...tags, tag]);
     setValue("");
   };
   return <>
-    <p>한글을 입력하고 Enter를 눌러 보세요. 글자를 조합하는 중에는 태그가 추가되지 않습니다.</p>
+    <p>‘축제’를 입력하고 Enter를 눌러 보세요. 마지막 글자가 중복되지 않고 태그가 한 번만 추가됩니다.</p>
     <div className="actions">
       <input aria-label="새 해시태그" placeholder="예) 한강" maxLength={20} value={value}
         onChange={e => setValue(e.target.value)}
@@ -91,11 +100,11 @@ function Hashtags() {
           if (e.key === "Enter") add();
           if (e.key === "Backspace" && !value) setTags(tags.slice(0, -1));
         }}/>
-      <button disabled={!tag || tags.includes(tag)} onClick={add}><Check size={18}/>추가</button>
+      <button disabled={!canAdd} onClick={add}><Check size={18}/>추가</button>
     </div>
     <div className="actions" aria-live="polite">
       {tags.map(t => <button key={t} aria-label={t + " 삭제"} onClick={() => setTags(tags.filter(i => i !== t))}>#{t}<X size={14}/></button>)}
-      {tags.includes(tag) && <span>이미 추가한 태그입니다.</span>}
     </div>
+    <p className="tag-status" role="status">{tags.length}/10개 · {full ? "태그를 하나 지우면 새로 추가할 수 있습니다." : duplicate ? "이미 추가한 태그입니다." : "최대 10개까지 추가할 수 있습니다."}</p>
   </>;
 }

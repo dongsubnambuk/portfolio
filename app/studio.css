@@ -37,7 +37,8 @@ body:has(dialog[open]){overflow:hidden}
 .results{max-height:60dvh;overflow:auto;padding:8px}
 .results a{justify-content:space-between;border-radius:10px}
 .results a:hover,.results a:focus-visible{background:var(--panel);color:var(--point)}
-.results small{display:block;color:var(--soft)}
+.results small{display:block;color:var(--soft);line-height:1.55;margin-top:3px}
+.result-topic{color:var(--point);font-size:.9em;font-weight:580}
 .results svg{flex:none}
 .empty{padding:24px 14px}
 
@@ -73,7 +74,10 @@ body:has(dialog[open]){overflow:hidden}
 
 /* 전체 작업 */
 .filters{justify-content:space-between;flex-wrap:wrap;margin-top:24px;border-bottom:1px solid var(--line);padding-bottom:12px}
-.filters nav:first-child{gap:clamp(16px,2.4vw,40px)}
+.filters nav:first-child{gap:clamp(12px,2vw,32px)}
+.filters nav:first-child a{justify-content:center;min-width:42px}
+.filters nav:first-child a[aria-current]{box-shadow:inset 0 -2px var(--point)}
+.project-card{scroll-margin-top:16px}
 .filters a{gap:6px;font-weight:650;min-height:44px;color:var(--soft)}
 .filters a:hover,.filters a[aria-current]{color:var(--point)}
 .filters small{font-variant-numeric:tabular-nums;font-weight:550}
@@ -126,7 +130,7 @@ body:has(dialog[open]){overflow:hidden}
   .rail-header{gap:8px;margin-bottom:12px}
   .rail-controls{gap:4px}
   .card-name{margin-top:12px}
-  .filters nav:first-child{gap:13px}
+  .filters nav:first-child{gap:6px}
   .filters a{font-size:15px}
   .resume .profile-cover{width:100%;justify-self:end;align-self:center}
 }
@@ -134,7 +138,7 @@ body:has(dialog[open]){overflow:hidden}
   .top[data-home=false] .external{display:none}
 }
 @media(max-width:380px){
-  .filters nav:first-child{gap:12px}
+  .filters nav:first-child{gap:2px}
   .filters nav:first-child small{display:none}
   .top .external{display:none}
   .top nav{gap:10px}

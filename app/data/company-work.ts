@@ -2,6 +2,7 @@
 export type Chapter = {
   id: string;
   topic: string;
+  label: string;
   headline: string;
   context: string;
   steps: [label: string, detail: string][];
@@ -12,7 +13,7 @@ export type Chapter = {
 export const companyWork: Partial<Record<string, Chapter[]>> = {
   farmtalk: [
     {
-      id: "release",
+      id: "release", label: "앱 출시",
       topic: "모바일 앱 설계와 출시",
       headline: "웹에서 쓰던 농장 관리 기능을 휴대폰으로 옮겼습니다",
       context: "팜톡톡 웹에는 이미 원격제어와 통계, 챗봇이 있었습니다. 이 화면을 앱에서 다시 만들면 농장에 새 장비가 추가될 때마다 웹과 앱을 함께 고쳐야 했습니다. 그래서 기존 화면은 React Native의 WebView로 보여 주고, 휴대폰에서만 필요한 기능을 앱이 맡도록 설계했습니다.",
@@ -24,7 +25,7 @@ export const companyWork: Partial<Record<string, Chapter[]>> = {
       outcome: "앱 설계부터 두 스토어 출시와 업데이트까지 혼자 맡았습니다. 국내 실증 농가 50곳과 일본·베트남·말레이시아에 배포했습니다.",
     },
     {
-      id: "alerts",
+      id: "alerts", label: "기기별 경보",
       topic: "앱 · 웹 · 서버 연동",
       headline: "앱을 열지 않아도 장비 이상을 알 수 있도록 기기별 경보를 만들었습니다",
       context: "기존에는 장비에 이상이 생겨도 서버에 경보만 저장됐습니다. 농장주가 현장을 떠난 사이에도 경보를 받으려면, 어떤 기기에 어떤 알림을 보낼지 정하고 전송이 실패해도 경보 기록을 보존해야 했습니다.",
@@ -35,7 +36,7 @@ export const companyWork: Partial<Record<string, Chapter[]>> = {
       outcome: "농장주는 휴대폰과 태블릿의 수신 항목을 따로 정하고, 경보를 누르면 해당 화면에서 내용을 확인할 수 있습니다.",
     },
     {
-      id: "motor",
+      id: "motor", label: "원격제어",
       topic: "원격제어",
       headline: "원격제어 화면에 장비의 실제 작동 상태를 반영했습니다",
       context: "농장 밖에서 급수 장치를 켜는 사람은 물이 나오는지 직접 볼 수 없어 화면의 상태 표시를 믿고 다음 작업을 결정합니다. 그런데 화면이 마지막으로 누른 명령을 기준으로 작동 여부를 판단해, 장비가 응답하기 전에도 이미 켜진 것처럼 보였습니다. 다른 하우스에 이름이 같은 장비가 있으면 표시가 뒤섞이기도 했습니다.",
@@ -45,7 +46,7 @@ export const companyWork: Partial<Record<string, Chapter[]>> = {
       ],
     },
     {
-      id: "speech",
+      id: "speech", label: "음성 재생",
       topic: "AI 챗봇 음성 재생",
       headline: "챗봇의 음성 답변을 끝까지 기다리지 않고 들을 수 있게 했습니다",
       context: "기존 웹은 답변을 70자씩 잘라 음성 변환을 요청했습니다. 500자 답변 하나에 요청이 8번 발생했고, 조각이 바뀔 때마다 말이 끊겼습니다. 요청을 한 번으로 합쳐도 서버와 프록시가 음성 전체를 모아 보내면 첫 소리는 오히려 늦어질 수 있었습니다.",
@@ -56,7 +57,7 @@ export const companyWork: Partial<Record<string, Chapter[]>> = {
       outcome: "500자 답변의 음성 변환 요청은 8회에서 1회로 줄었고, 지원 기기에서는 전체 파일을 기다리지 않고 재생을 시작합니다.",
     },
     {
-      id: "global",
+      id: "global", label: "해외 농장",
       topic: "해외 농장 운영",
       headline: "해외 농장에서도 센서 위치와 현지 시각에 맞춰 통계를 볼 수 있게 했습니다",
       context: "같은 하우스에서도 측정 위치에 따라 온도가 다릅니다. 기존 그래프는 이름이 같은 온도 센서를 한 선으로 합쳤고, 해외 농장에서는 측정 시각까지 현지 시간과 달라 어느 위치에서 언제 변화가 생겼는지 파악하기 어려웠습니다.",
@@ -66,7 +67,7 @@ export const companyWork: Partial<Record<string, Chapter[]>> = {
       ],
     },
     {
-      id: "operations",
+      id: "operations", label: "출시 후 운영",
       topic: "출시 이후 운영",
       headline: "앱 버전과 약관이 바뀔 때 필요한 사용자에게만 안내했습니다",
       context: "웹은 배포 즉시 바뀌지만 농장에 있는 휴대폰에는 이전 버전의 앱이 남아 있습니다. 알림 등록 기능을 추가했을 때도 기존에 알림을 받던 농장주와 처음 기기를 등록하는 농장주에게 필요한 조치가 달랐습니다.",
@@ -78,7 +79,7 @@ export const companyWork: Partial<Record<string, Chapter[]>> = {
   ],
   diary: [
     {
-      id: "embed",
+      id: "embed", label: "화면 설계",
       topic: "프론트엔드 구조 설계",
       headline: "일지 화면은 한 번 만들고, 서비스마다 다른 인증과 API를 분리했습니다",
       context: "영농일지는 팜톡톡에서 먼저 출시하되 이후 다른 서비스에도 들어갈 예정이었습니다. 일지 화면이 팜톡톡의 로그인 방식과 API에 직접 의존하면 연동할 때마다 작성과 조회 기능까지 수정해야 했습니다.",
@@ -89,7 +90,7 @@ export const companyWork: Partial<Record<string, Chapter[]>> = {
       outcome: "새 서비스를 연동할 때는 해당 서비스의 설정과 API 모듈을 추가하고 등록하면 기존 일지 화면을 그대로 쓸 수 있습니다.",
     },
     {
-      id: "refresh",
+      id: "refresh", label: "로그인 연동",
       topic: "서비스 간 인증",
       headline: "일지를 쓰는 도중 로그인이 만료돼도 작업을 이어가게 했습니다",
       context: "팜톡톡과 영농일지는 한 화면에 보이지만 서로 다른 도메인에서 실행됩니다. 로그인 쿠키를 공유할 수 없고, 두 서비스가 각자 인증을 갱신하면 한쪽이 발급받은 토큰이 무효가 될 수 있었습니다.",
@@ -100,7 +101,7 @@ export const companyWork: Partial<Record<string, Chapter[]>> = {
       outcome: "로그인 만료로 여러 조회가 한꺼번에 실패해도 갱신 요청은 한 번만 발생합니다. 팜톡톡의 응답이 없으면 재인증 방법을 안내합니다.",
     },
     {
-      id: "voice",
+      id: "voice", label: "음성 기록",
       topic: "음성 기록과 AI 초안",
       headline: "iPhone과 Android에서 녹음한 작업 내용을 일지 초안으로 만들었습니다",
       context: "농장주가 작업 내용을 녹음한 뒤 다시 입력하지 않으려면 녹음부터 음성 인식, 초안 작성까지 이어져야 했습니다. iPhone과 Chrome에서 만든 녹음 파일은 형식이 달랐고, 파일 이름과 형식 정보가 빠지면 녹음에 성공해도 서버가 음성을 읽지 못했습니다.",
@@ -110,7 +111,7 @@ export const companyWork: Partial<Record<string, Chapter[]>> = {
       ],
     },
     {
-      id: "calendar",
+      id: "calendar", label: "달력 조회",
       topic: "월별 달력 조회",
       headline: "영농일지가 쌓일수록 느려지던 달력의 조회 방식을 바꿨습니다",
       context: "마지막으로 물을 준 날을 찾으려면 이번 달과 지난달의 일지를 오가야 합니다. 달력에는 날짜별 개수와 미리보기만 필요한데, 한 달치 본문을 50건씩 차례로 받다 보니 기록이 많은 달일수록 화면이 오래 비어 있었습니다.",
@@ -125,7 +126,7 @@ export const companyWork: Partial<Record<string, Chapter[]>> = {
       ],
     },
     {
-      id: "feed",
+      id: "feed", label: "스크롤 유지",
       topic: "양방향 무한 스크롤",
       headline: "지난 일지를 더 불러와도 읽던 문장이 밀리지 않게 했습니다",
       context: "달력에서 날짜를 고르면 그날을 기준으로 위로는 과거 일지, 아래로는 최근 일지가 이어집니다. 페이지 번호로 목록을 나누면 새 일지가 추가될 때 페이지 경계가 밀려 같은 기록이 두 번 나오거나 일부가 빠졌습니다. 위쪽에 불러온 일지가 붙을 때마다 읽던 문장도 화면 밖으로 밀렸습니다.",
@@ -136,7 +137,7 @@ export const companyWork: Partial<Record<string, Chapter[]>> = {
       outcome: "달력에서 날짜를 고른 뒤 어느 방향으로 스크롤해도 기록이 빠지거나 읽던 위치가 갑자기 바뀌지 않습니다.",
     },
     {
-      id: "export",
+      id: "export", label: "공유·내보내기",
       topic: "일지 공유와 내보내기",
       headline: "일지 한 건은 사진과 함께 공유하고, 여러 날의 기록은 파일로 내보냅니다",
       context: "팜톡톡 커뮤니티에서 농작업 사진을 공유할 때 같은 글을 두 번 쓰지 않도록 일지와 게시글을 연결했습니다. 기록을 따로 보관할 때는 사용자가 원하는 기간을 선택할 수 있게 했습니다.",

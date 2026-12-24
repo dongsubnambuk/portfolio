@@ -127,6 +127,8 @@ const stories: Record<string, Story> = {
   },
 };
 
+export const courseRule = "서버는 GPS 기록으로 코스 일치율을 확인합니다. 인증을 통과한 기록 중 러너별 최고 기록만 순위에 반영합니다.";
+
 export const projects = MENU.map(project => {
   const chapters = companyWork[project.slug];
   return chapters ? { ...project, chapters } : { ...project, story: stories[project.slug] };

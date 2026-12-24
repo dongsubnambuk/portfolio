@@ -3,7 +3,7 @@ import { Finder } from "./components/finder";
 import { arrivalBoot } from "./arrival-boot";
 import { MotionConfig } from "motion/react";
 import { useEffect, useRef } from "react";
-import { Link, Links, Meta, NavLink, Outlet, Scripts, ScrollRestoration, useLocation, useMatch } from "react-router";
+import { Link, Links, Meta, NavLink, Outlet, Scripts, ScrollRestoration, useLocation, useMatch, useNavigationType } from "react-router";
 import type { ReactNode } from "react";
 import { site } from "./data/site";
 import "@fontsource-variable/manrope";
@@ -72,17 +72,34 @@ export function Layout({ children }: { children: ReactNode }) {
 }
 
 export default function App() {
-  const { pathname } = useLocation();
+  const location = useLocation();
+  const { pathname, hash } = location;
+  const action = useNavigationType();
   const onProfile = useMatch("/profile");
-  const first = useRef(true);
+  const previous = useRef(location);
   const dialog = useRef<HTMLDialogElement>(null);
   const search = () => dialog.current?.showModal();
 
-  // 화면을 옮기면 새 제목으로 포커스를 보내 현재 위치를 알린다.
   useEffect(() => {
-    if (first.current) { first.current = false; return; }
-    if (!location.hash) document.querySelector<HTMLElement>("h1")?.focus({ preventScroll: true });
-  }, [pathname]);
+    const last = previous.current;
+    previous.current = location;
+    const listing = pathname === "/" || pathname === "/work";
+    const returning = listing && action === "POP" && last.pathname.startsWith("/work/");
+    const id = returning ? last.pathname.split("/")[2] : hash.slice(1);
+    const target = id && document.getElementById(id);
+    if (target) {
+      const focus = target.querySelector<HTMLElement>(".feature-link") ?? target;
+      focus.focus({ preventScroll: true });
+      // 브라우저가 복원한 위치는 유지하되, 목록이 달라져 카드가 가려진 경우에만 보정한다.
+      if (returning) {
+        const rect = focus.getBoundingClientRect();
+        if (rect.bottom < (document.querySelector(".top")?.clientHeight ?? 0) || rect.top >= innerHeight)
+          focus.scrollIntoView({ block: "nearest" });
+      }
+    } else if (last.pathname !== pathname || (last.hash && !hash)) {
+      document.querySelector<HTMLElement>("h1")?.focus({ preventScroll: true });
+    }
+  }, [location, action, pathname, hash]);
 
   const out = <><a href={site.github} target="_blank" rel="noreferrer">GitHub<span className="sr"> 새 창</span></a><a href={site.blog} target="_blank" rel="noreferrer">블로그<span className="sr"> 새 창</span></a></>;
   return (

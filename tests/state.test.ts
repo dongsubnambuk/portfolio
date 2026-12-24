@@ -1,9 +1,21 @@
 import { expect, it } from "vitest";
 import { projects } from "../app/data/atlas";
-import { MENU, projectGroups } from "../app/data/menu";
+import { searchProjects } from "../app/data/search";
+import { featured, MENU, projectGroups } from "../app/data/menu";
 import { site } from "../app/data/site";
 
-it("홈의 모든 프로젝트와 해당 개발 사례가 연결된다", () => {
+it("홈 대표작과 검색 결과는 실제 본문에 연결된다", () => {
+  expect(featured.map(p => p.slug)).toEqual(["farmtalk", "diary", "dallimo"]);
+  expect(searchProjects(" 4 01 ")[0]).toMatchObject({href: "/work/diary#refresh", description: expect.stringContaining("401")});
+  expect(searchProjects("원격제어")[0].href).toBe("/work/farmtalk#motor");
+  expect(searchProjects("스트리밍")[0].href).toBe("/work/farmtalk#speech");
+  expect(searchProjects("gps").map(item => item.href)).toEqual(["/work/dallimo#course"]);
+  expect(searchProjects("달리모")[0].href).toBe("/work/dallimo");
+  expect(searchProjects("유비엔").map(r => r.title)).toEqual(["팜톡톡","영농일지"]);
+  expect(searchProjects("없는검색결과")).toHaveLength(0);
+});
+
+it("모든 프로젝트와 해당 개발 사례가 연결된다", () => {
   expect(projects).toHaveLength(site.projects.length);
   expect(new Set(projects.map(p => p.slug))).toEqual(new Set(site.projects.map(p => p.slug)));
   for (const project of projects) {

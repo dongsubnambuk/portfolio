@@ -22,6 +22,7 @@ const ok = (c, m) => { if (!c) fails.push(m); };
   const shot = (p, n, fullPage = false) => OUT && p.screenshot({ path: `${OUT}/${n}.png`, fullPage, animations: "disabled" });
   const greeting = site.name;
   const intro = site.intro;
+  const featured = site.projects.filter(p => ["farmtalk", "diary", "dallimo"].includes(p.slug));
   const simulation = ".calls-art,.show,.lab,.remote,.ver,input[type=range]";
 
   const PATHS = ["/", "/work", "/ai", "/profile", ...site.projects.map((p) => `/work/${p.slug}`), ...site.notes.map((n) => `/work/${n.project}/${n.slug}`)];
@@ -36,7 +37,7 @@ const ok = (c, m) => { if (!c) fails.push(m); };
         const copy = [n.story[2], n.chapters.at(-1).body.at(-1), ...(n.checked ?? []), ...(n.left ? [n.left] : []), ...(n.ways ?? []).map((w) => w.why)];
         return copy.map((t) => [`/work/${n.project}/${n.slug}`, n.title.split(" ")[0], t]);
       }),
-      ["/", greeting, intro], ...site.projects.map((p) => ["/work", p.name, p.description]), ["/ai", "직접 확인합니다", "수정안의 전제를 직접 확인했습니다"], ["/profile", "이력", site.profile[0][1]],
+      ["/", greeting, intro], ...site.projects.map((p) => ["/work", p.name, p.description]), ["/ai", "직접 확인합니다", "수정안의 전제를 직접 확인했습니다"], ...featured.filter(p => p.period).map(p => ["/profile", "이력", p.scope]),
     ]) {
       const r = await fetch(B + path); const raw = await r.text(); const t = raw + raw.replace(/<!-- -->|<\/?(?:mark|span)[^>]*>/g, "");
       ok(r.status === 200 && t.includes(h1) && t.includes(text) && t.includes('lang="ko"'), `${path} 정적 본문 ${text.slice(0, 20)}`);
@@ -63,7 +64,7 @@ const ok = (c, m) => { if (!c) fails.push(m); };
     ok(await p.getByRole("heading", { level: 1, name: /서동섭.*프론트엔드 개발자/ }).isVisible(), `${tag} 인사말`);
     ok(await p.locator(".hero-copy").textContent() === intro, `${tag} 개발 방식 소개`);
     ok(await p.locator(".hero-copy").evaluate((e) => e.getBoundingClientRect().bottom <= innerHeight), `${tag} 첫 화면에서 소개 전체 확인`);
-    ok(await p.locator(".feature").count() === 8, tag + " 홈 프로젝트");
+    ok(await p.locator(".feature").count() === featured.length, tag + " 홈 프로젝트");
     await p.locator(".play-art").waitFor();
     await p.waitForTimeout(1200);
     await click(p,"모션 일시정지");
@@ -102,19 +103,21 @@ const ok = (c, m) => { if (!c) fails.push(m); };
     await p.waitForFunction(() => Math.abs(document.querySelector("#projects").getBoundingClientRect().top - document.querySelector(".top").getBoundingClientRect().bottom) <= 2);
     ok((await p.locator('[data-group=company] h4').allTextContents()).join(",") === "팜톡톡,영농일지",tag+" 홈 회사 작업");
     ok(await p.locator(".feature details,.feature summary").count() === 0,tag+" 숨겨진 설명 없음");
-    for (const item of site.projects) {
+    for (const item of featured) {
       const row = p.locator("#"+item.slug);
       ok(await row.locator("a").count() === 1 && await row.locator("a").getAttribute("href")==="/work/"+item.slug,tag+" "+item.name+" 링크 통합");
       ok(await row.locator(".project-description").isVisible() && await row.locator(".card-story").isVisible(),tag+" "+item.name+" 서비스와 사례 표시");
     }
     await shot(p, tag + "-work");
-    for (const item of site.projects) await has(p.locator("#"+item.slug+" .card-story"),item.scope,tag+" 목록 담당 범위");
+    await has(p.locator("#dallimo .card-story"), "0.34초", tag+" 대표 성과");
+    ok(await p.locator(".all-work").getAttribute("href")==="/work",tag+" 전체 프로젝트 진입");
     await p.locator("#farmtalk .card-story").click();
     await p.waitForURL("**/work/farmtalk");
     await p.locator(".work-back").click();
     await p.waitForURL("**/#farmtalk");
     await p.locator(".top nav").getByRole("link",{name:"프로젝트",exact:true}).click(); await p.waitForURL("**/work");
     await p.locator(".directory").waitFor();
+    for (const item of site.projects) await has(p.locator("#"+item.slug+" .card-story"),item.scope,tag+" 목록 담당 범위");
     ok(await p.locator(".directory").getAttribute("data-layout") === "list", tag + " 기본 목록 보기");
     await click(p,"밝은 테마");
     await p.locator("html[data-theme=day]").waitFor();
@@ -307,10 +310,53 @@ const ok = (c, m) => { if (!c) fails.push(m); };
     ok(await p.locator(".buffer b").last().textContent() === "react.dev","마지막 주소만 저장");
     await p.goto(B+"/work/eventory",{waitUntil:"networkidle"});
     await click(p, /태그 입력 해보기/);
-    await p.getByLabel("새 해시태그").fill("서울");
+    const input = p.getByLabel("새 해시태그");
+    for (const value of ["축제","축제","봄","여름","가을","겨울","대구","서울","부산","광주","제주","인천"]) {
+      await input.fill(value);
+      await input.press("Enter");
+    }
+    const tags = p.locator(".example button[aria-label$='삭제']");
+    ok(await tags.count() === 10 && await p.getByLabel("축제 삭제").count() === 1, "한글 태그 중복과 개수 제한");
+    ok(await p.locator(".example .actions button").first().isDisabled(), "10개를 채우면 버튼도 비활성화");
+    await click(p, /서울 삭제/);
+    await input.fill("서울");
     await p.keyboard.press("Enter");
     await click(p, /서울 삭제/);
     ok(await p.locator(".example").getByRole("button",{name:/서울 삭제/}).count() === 0,"해시태그 삭제");
+  };
+  const reading = async () => {
+    const p = await open(390,844,"/work?group=team&view=grid",{reducedMotion:"reduce"});
+    const card = p.locator("#nutrition");
+    await card.focus(); await p.keyboard.press("Enter");
+    await p.locator(".work-back").click();
+    await p.locator("#nutrition:focus").waitFor();
+    ok(await card.evaluate(e=>e.getBoundingClientRect().top < innerHeight), "목록 복귀 시 선택 카드 노출");
+    await card.click(); await p.locator(".next").waitFor();
+    ok((await p.locator(".next").getAttribute("href")) === "/work?group=team&view=grid#nutrition", "팀의 마지막은 필터 목록으로");
+    await p.goBack(); await p.locator("#nutrition:focus").waitFor();
+    await p.locator("#reload").click();
+    await p.locator(".next").click(); await p.waitForURL("**/work/memme");
+    await p.locator(".work-back").click(); await p.locator("#memme:focus").waitFor();
+    for (const [term,id] of [["401","refresh"],["스크롤 유지","feed"],["스트리밍","speech"],["GPS","course"]]) {
+      await p.keyboard.press("Control+k");
+      const input = p.getByRole("searchbox");
+      await input.fill(term); await input.press("Enter");
+      await p.locator("#"+id+":focus").waitFor();
+      ok(await p.locator("#"+id).evaluate(e=>e.getBoundingClientRect().top < innerHeight),term+" 검색 후 본문 노출");
+    }
+    await p.goto(B+"/work?group=company",{waitUntil:"networkidle"});
+    await p.locator("#farmtalk").click();
+    await p.locator(".chapter-nav a").nth(3).click();
+    await p.locator("#speech:focus").waitFor();
+    await click(p,"검색");
+    await p.getByRole("searchbox").fill("원격제어"); await p.keyboard.press("Enter");
+    await p.locator("#motor:focus").waitFor();
+    ok(!await p.locator("dialog[open]").count(), "같은 페이지에서 검색 후 닫기");
+    ok(await p.locator(".work-back").getAttribute("href")==="/work?group=company#farmtalk", "검색 이전의 분류 유지");
+    await p.locator(".chapter-nav a").nth(3).click();
+    await p.locator("#speech:focus").waitFor();
+    ok(await p.locator(".chapter-nav a").count()===6,"사례 6개 바로가기");
+    await p.close();
   };
   const arrival = async (p) => {
     await p.addInitScript(() => {
@@ -391,7 +437,7 @@ const ok = (c, m) => { if (!c) fails.push(m); };
   try { await arrival(entryPage); }
   catch (e) { fails.push("arrival 중단: "+e.message.slice(0,400)); }
   finally { await entryPage.close(); }
-  const jobs = { legacyHome, scrollHome, touchHome, examples, wide: () => walk(1366, 768, "d"), phone: () => walk(390, 844, "m"), html, desktopGallery: () => gallery(1366, 768), mobileGallery: () => gallery(390, 844), keyboard, wideHome };
+  const jobs = { reading, legacyHome, scrollHome, touchHome, examples, wide: () => walk(1366, 768, "d"), phone: () => walk(390, 844, "m"), html, desktopGallery: () => gallery(1366, 768), mobileGallery: () => gallery(390, 844), keyboard, wideHome };
   for (const w of [320, 390, 683, 768, 1024, 1366, 1920]) jobs[`layout${w}`] = () => layout(w);
   const list = Object.entries(jobs);
   await Promise.all(Array.from({ length: 7 }, async () => { for (let j; (j = list.shift()); ) try { await j[1](); } catch (e) { fails.push(`${j[0]} 중단: ${e.message.slice(0, 400)}`); } }));

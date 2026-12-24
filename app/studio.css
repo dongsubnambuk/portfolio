@@ -1,6 +1,6 @@
 .page-width,.room{width:calc(100% - 2 * var(--page-gutter));margin-inline:auto}
 .room{max-width:1360px}
-.page-heading h1{font-size:clamp(52px,7.6vw,120px);font-weight:720;letter-spacing:-.04em;line-height:1.05}
+.page-heading h1{font-size:clamp(40px,4.6vw,84px);font-weight:720;letter-spacing:-.04em;line-height:1.15}
 .page-heading>p{margin-top:10px;color:var(--soft)}
 a,button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 button{border:0;padding:0;background:none}

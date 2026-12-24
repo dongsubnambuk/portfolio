@@ -2,7 +2,7 @@
   "name": "서동섭",
   "title": "웹 · 앱 개발자",
   "github": "https://github.com/dongsubnambuk",
-  "intro": "앱에서 보이는 문제를 서버까지 따라가며 원인을 찾습니다.",
+  "intro": "앱과 서버 사이의 데이터 흐름을 추적해 문제의 원인을 찾습니다.",
   "projects": [
     {
       "slug": "dallimo",

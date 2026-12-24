@@ -16,15 +16,16 @@ export function WorkView({ slug }: { slug: string }) {
       <header className="head">
         <Link className="more work-back" to={`/work?group=${p.groupId}`} viewTransition><ArrowLeft size={17} /> {p.groupTitle} 목록</Link>
         <div className="work-title">
-          <h1 tabIndex={-1}>{p.name}</h1>
+          <h1 tabIndex={-1} style={{width:"fit-content",viewTransitionName:"project-" + p.slug}}>{p.name}</h1>
           <p>{p.service}</p>
         </div>
-        <ProjectPreview project={p} />
         <dl className="project-facts work-overview">
           <div><dt>역할</dt><dd>{p.role}</dd></div>
           <div><dt>기여 범위</dt><dd>{p.scope}</dd></div>
           <div><dt>구성</dt><dd>{p.context}</dd></div>
+          <div><dt>{p.groupId === "company" ? "개발 범위" : "기술"}</dt><dd>{p.tools.join(" · ")}</dd></div>
         </dl>
+        <ProjectPreview project={p} />
       </header>
       <section className="contributions" aria-labelledby="contributions-title">
         <h2 id="contributions-title">역할과 기여</h2>
@@ -53,13 +54,10 @@ export function WorkView({ slug }: { slug: string }) {
           ))}
         </ul>
       </section>
-      <section className="about" aria-labelledby="about-title">
-        <h2 id="about-title">프로젝트 정보</h2>
-        <dl className="project-facts">
-          <div><dt>{p.groupId === "company" ? "개발 범위" : "기술"}</dt><dd>{p.tools.join(", ")}</dd></div>
-          {p.links.length > 0 && <div><dt>링크</dt><dd className="links">{p.links.map((l) => <a key={l.href} className="more" href={l.href} target="_blank" rel="noreferrer">{l.text}<span className="sr"> 새 창</span></a>)}</dd></div>}
-        </dl>
-      </section>
+      {p.links.length > 0 && <section className="about" aria-labelledby="about-title">
+        <h2 id="about-title">관련 링크</h2>
+        <div className="links">{p.links.map((l) => <a key={l.href} className="more" href={l.href} target="_blank" rel="noreferrer">{l.text}<span className="sr"> 새 창</span></a>)}</div>
+      </section>}
       <Link className="next" to={`/work/${next.slug}`} viewTransition>
         <span>다음 프로젝트</span>
         <b>{next.name} <ArrowRight /></b>

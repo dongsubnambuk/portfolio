@@ -1,0 +1,70 @@
+.arrival{display:none}
+@media(prefers-reduced-motion:no-preference){
+  html[data-arrival]{overflow-anchor:none;--run:2.08s;--glide:cubic-bezier(.43,0,.32,1)}
+  html[data-arrival] .arrival{
+    position:fixed;inset:0;z-index:50;overflow:clip;
+    display:grid;place-items:center;isolation:isolate;user-select:none;
+    animation:arrival-stage var(--run) both;
+  }
+  .arrival::before{content:"";position:absolute;inset:0;background:#07090c;animation:arrival-fade var(--run) both}
+  .arrival-graphic{
+    position:absolute;width:min(88svh,92vw,1150px);aspect-ratio:1;
+    animation:arrival-land var(--run) both,arrival-thread calc(var(--run)*.74) linear both;
+  }
+  .arrival-graphic svg{width:100%;height:100%}
+  /* One spin spans both materials and continues beyond the position change. */
+  .arrival-graphic svg,html[data-arrival] .code-turn,.code-turn[data-continue]{
+    animation:code-turn 3.5s cubic-bezier(.2,.62,.48,1) both;
+  }
+  .sculpture[data-paused=true] .code-turn[data-continue]{animation-play-state:paused}
+  @keyframes code-turn{from{transform:rotate(-31deg)}to{transform:rotate(0deg)}}
+  .arrival-graphic path{
+    stroke-dasharray:1;animation:arrival-draw .85s cubic-bezier(.42,.01,.13,1) both;
+  }
+  .arrival-name{
+    position:relative;display:flex;gap:.22em;overflow:clip;
+    font:555 min(11.6vw,18svh,248px)/1.25 "Manrope Variable",sans-serif;
+    letter-spacing:-.04em;color:#f6f7fa;padding:0 .035em .09em;
+    animation:arrival-name var(--run) both;
+  }
+  .arrival-name span{animation:arrival-sign var(--run) both}
+  .arrival-name span+span{animation-name:arrival-last}
+  html[data-arrival] .code-travel{animation:arrival-surface var(--run) both}
+  html[data-arrival] .title-line>span{animation-delay:1.25s}
+  html[data-arrival] .title-line+.title-line>span{animation-delay:1.33s}
+  html[data-arrival] :is(.hero-copy,.stack,.jump,.art-tools,.top[data-home=true]){animation:arrival-copy .52s 1.53s var(--ease) both}
+  @keyframes arrival-stage{0%,99.9%{visibility:visible}100%{visibility:hidden}}
+  @keyframes arrival-fade{0%,54%{opacity:1}75%,100%{opacity:0}}
+  @keyframes arrival-draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+  @keyframes arrival-thread{
+    0%{scale:.72;animation-timing-function:var(--ease)}
+    49%{opacity:1}
+    66%{scale:1;opacity:.7}
+    76%{opacity:.76;animation-timing-function:ease-in-out}
+    100%{opacity:0}
+  }
+  @keyframes arrival-name{
+    0%,25%{transform:scale(1.08)}
+    62%{transform:none}
+    75%,100%{transform:scale(.94)}
+  }
+  @keyframes arrival-sign{
+    0%,17%{transform:translateY(112%)}
+    39%,55%{transform:none}
+    69%,100%{transform:translateY(-112%)}
+  }
+  @keyframes arrival-last{
+    0%,21%{transform:translateY(-112%)}
+    43%,55%{transform:none}
+    69%,100%{transform:translateY(112%)}
+  }
+  @keyframes arrival-land{
+    0%,48%{transform:translate3d(0,0,0) scale(1);animation-timing-function:var(--glide)}
+    100%{transform:translate3d(var(--dx,0px),var(--dy,0px),0) scale(var(--ratio,1))}
+  }
+  @keyframes arrival-surface{
+    0%,48%{transform:translate3d(var(--dx,0px),var(--dy,0px),0) scale(var(--ratio,1));animation-timing-function:var(--glide)}
+    100%{transform:translate3d(0,0,0) scale(1)}
+  }
+  @keyframes arrival-copy{from{transform:translateY(14px);opacity:0}}
+}

@@ -1,5 +1,6 @@
 import { Search, Moon, Sun, ArrowUpRight } from "lucide-react";
 import { Finder } from "./components/finder";
+import { arrivalBoot } from "./arrival-boot";
 import { MotionConfig } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { Link, Links, Meta, NavLink, Outlet, Scripts, ScrollRestoration, useLocation } from "react-router";
@@ -9,6 +10,7 @@ import "@fontsource-variable/manrope";
 import "./styles.css";
 import "./studio.css";
 import "./routes/atlas.css";
+import "./routes/arrival.css";
 
 export const links = () => [
   { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
@@ -28,6 +30,7 @@ export function Layout({ children }: { children: ReactNode }) {
             document.querySelector('meta[name="theme-color"]').content = "#0e1012";
           }
         } catch {}` }} />
+        <script dangerouslySetInnerHTML={{ __html:arrivalBoot }}/>
         <Meta />
         <Links />
       </head>
@@ -72,7 +75,8 @@ export default function App() {
           <svg className="mark" viewBox="0 0 40 40" width="34" height="34" fill="none" stroke="currentColor" strokeWidth="3" aria-hidden>
             <path d="M20 14C34 14 44 22 35 30S14 26 8 16 9 1 18 4 28 18 24 28 12 40 6 33 6 14 20 14Z"/>
           </svg>
-          <span>서동섭</span><span className="role">웹·앱 개발자</span>
+          <span>서동섭</span>
+          {pathname === "/" ? <span lang="en" className="role">Dongseop Seo</span> : <span className="role">웹·앱 개발자</span>}
         </Link>
         <nav aria-label="메뉴">
           <NavLink to="/work" viewTransition>프로젝트</NavLink>

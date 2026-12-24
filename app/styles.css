@@ -60,8 +60,8 @@ dialog::backdrop{background:#101214e6}
 
 /* 프로젝트 상세 */
 .room{padding-block:clamp(26px,4.5vw,62px);display:grid;gap:clamp(30px,4vw,54px)}
-.head{display:grid;grid-template-columns:56% 1fr;gap:clamp(18px,2.4vw,42px) 5%;align-items:center}
-.work-preview{grid-column:1;grid-row:3;align-self:center;position:relative}
+.head{display:grid;grid-template-columns:52% 1fr;gap:clamp(18px,1.75vw,34px) 6%;align-items:center}
+.work-preview{grid-column:2;grid-row:2/4;align-self:center;position:relative}
 .work-cover{width:100%;height:auto}
 .work-cover[hidden]{display:none}
 .try-button,.actions button{display:inline-flex;align-items:center;justify-content:center;gap:7px;border-radius:8px;background:var(--surface);font-weight:660;min-height:44px;padding:0 14px;font-size:15px}
@@ -83,19 +83,17 @@ dialog::backdrop{background:#101214e6}
 .buffer b{color:var(--ink);margin-left:6px}
 .actions button{overflow-wrap:anywhere;max-width:100%}
 
-.work-title{grid-column:1/-1;display:grid;grid-template-columns:56% 1fr;gap:5%;align-items:end}
-.head h1{font-size:clamp(43px,6.4vw,106px);font-weight:735;letter-spacing:-.04em;line-height:1.05}
+.work-title{align-self:end}
+.head h1{font-size:clamp(38px,4.5vw,72px);font-weight:720;letter-spacing:-.04em;line-height:1.15}
 .head p{margin-top:10px;color:var(--soft);font-size:clamp(17px,1.6vw,21px);max-width:38em}
 .work-back{grid-column:1/-1;justify-self:start;font-size:15px;color:var(--point)}
 .project-facts{display:grid;gap:10px}
 .project-facts>div{display:grid;grid-template-columns:4.5em minmax(0,1fr);column-gap:12px;align-items:baseline}
 .project-facts dt{color:var(--soft);font-weight:650}
-.project-facts .links{margin-block:-8px}
-.work-overview{gap:0}
-.work-overview>div{grid-template-columns:1fr;gap:4px;border-top:1px solid var(--line);padding-block:clamp(10px,1.1vw,20px)}
+.work-overview{gap:0;align-self:start}
+.work-overview>div{border-top:1px solid var(--line);padding-block:clamp(10px,.85vw,16px)}
 .work-overview dt{font-size:14px;font-weight:500}
-.work-overview dd{font-size:clamp(16px,1.32vw,24px)}
-.work-overview dd{font-weight:600}
+.work-overview dd{font-size:clamp(16px,1.22vw,20px);font-weight:560}
 .contributions>h2,.project-cases>h2,.gallery h2,.about>h2{font-size:clamp(23px,2.3vw,30px);margin-bottom:14px}
 .contribution-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px clamp(16px,3vw,30px)}
 .contribution-grid>li{padding:13px 0;border-top:1px solid var(--line)}
@@ -164,8 +162,7 @@ dialog::backdrop{background:#101214e6}
 .proof{display:grid;gap:14px;margin-top:20px}
 
 @media(max-width:799px){
-  .head,.habits ul,.resume,.work-title{grid-template-columns:minmax(0,1fr)}
-  .work-title{gap:0}
+  .head,.habits ul,.resume{grid-template-columns:minmax(0,1fr)}
   .work-overview>div{grid-template-columns:4.5em 1fr;gap:8px}
   .work-preview{grid-column:auto;grid-row:auto}
 }

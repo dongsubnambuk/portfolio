@@ -1,32 +1,37 @@
-import { useEffect, useRef } from "react";
+import { useEffect } from "react";
 import { Link, useSearchParams } from "react-router";
 import { ArrowDown, ArrowUpRight, Plus } from "lucide-react";
 import { useReducedMotion } from "motion/react";
-import { gsap } from "gsap";
-import { Strand } from "../components/strand";
+import { CodeMark } from "../components/code-mark";
+import { Arrival } from "../components/arrival";
 import { projects } from "../data/atlas";
 import { projectGroups } from "../data/menu";
 import { pageMeta, site } from "../data/site";
+import { CaseMark } from "../components/case-mark";
 
 export const meta = () => pageMeta(site.title, site.intro);
+
+function FrontendTitle() {
+  return <h1 tabIndex={-1} aria-label="프론트엔드 개발자 서동섭입니다. Front-end Developer">
+    <span className="title-line" lang="en"><span>Front<svg aria-hidden viewBox="0 0 80 40" fill="none">
+      {Array.from({length:7}, (_,i) =>
+        <path key={i} d={`M0 ${i*4+8} C34 ${i*4+8} 46 ${32-i*4} 80 ${32-i*4}`} stroke="currentColor" strokeWidth="2.6" />)}
+    </svg>end</span></span>
+    <span className="title-line" lang="en"><span>Developer</span></span>
+  </h1>;
+}
 
 function FeaturedWork({ project:p }: { project: typeof projects[number] }) {
   const url = "/work/" + p.slug;
   return (
     <article id={p.slug} className="feature">
       <Link to={url} viewTransition className="feature-link">
-        <div className="feature-shot">
-          <img src={"/art/" + p.slug + ".webp"} alt="" width={887} height={437} loading="lazy"
-            style={{ viewTransitionName:"cover-" + p.slug }}/>
-        </div>
-        <div className="feature-heading">
-          <h3>{p.name}</h3>
-          <p>{p.description}</p>
-          <ArrowUpRight aria-hidden/>
-        </div>
+        <CaseMark slug={p.slug}/>
+        <h3><span style={{viewTransitionName:"project-" + p.slug}}>{p.name}</span><ArrowUpRight size={19} aria-hidden/></h3>
+        <p>{p.groupId === "company" ? p.scope : p.tools.join(" · ")}</p>
       </Link>
       <details>
-        <summary>{p.lines.join(" ")}<Plus size={20} aria-hidden/></summary>
+        <summary>{p.headline}<span><Plus size={19} aria-hidden/></span></summary>
         <div className="feature-story">
           <p>{p.decision}</p>
           <Link to={url + "/" + p.note} viewTransition>{p.link} <ArrowUpRight size={17}/></Link>
@@ -37,7 +42,6 @@ function FeaturedWork({ project:p }: { project: typeof projects[number] }) {
 }
 
 export default function Home(){
-  const hero = useRef<HTMLElement>(null);
   const reduced = useReducedMotion();
   const [params] = useSearchParams();
   const legacy = params.get("project");
@@ -50,24 +54,17 @@ export default function Home(){
     article?.scrollIntoView({block:"center"});
   }, [legacy]);
 
-  useEffect(() => {
-    if (reduced) return;
-    const context = gsap.context(() => {
-      gsap.from(".name-line > span", { yPercent:108, rotate:3, stagger:.095, duration:1.06, ease:"expo.out" });
-      gsap.from(".sculpture", { scale:.82, rotation:-24, duration:1.55, ease:"expo.out" });
-    },hero);
-    return () => context.revert();
-  },[reduced]);
-
   return <main className="home" id="main">
-    <section className="opening" ref={hero} aria-label="소개">
-      <Strand/>
+    <Arrival/>
+    <section className="opening" aria-label="소개">
       <div className="intro">
-        <h1 tabIndex={-1} aria-label="웹·앱 개발자 서동섭입니다.">
-          <span className="name-line"><span>Dongseop</span></span>
-          <span className="name-line"><span>Seo<span className="period">.</span></span></span>
-        </h1>
+        <FrontendTitle/>
         <p className="hero-copy">{site.intro}</p>
+        <dl className="stack" aria-label="사용 기술">
+          <div><dt>웹</dt><dd>React<span>TypeScript</span></dd></div>
+          <div><dt>앱</dt><dd>React Native<span>SwiftUI</span></dd></div>
+          <div><dt>서버</dt><dd>Spring Boot<span>MySQL · Redis</span></dd></div>
+        </dl>
       </div>
       <a href="#projects" className="jump" onClick={e => {
         if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
@@ -75,11 +72,12 @@ export default function Home(){
         const work = document.getElementById("projects")!;
         work.focus({ preventScroll:true });
         work.scrollIntoView({ behavior:reduced ? "instant" : "smooth" });
-      }}><span><ArrowDown size={21}/></span>프로젝트 살펴보기</a>
+      }}><span><ArrowDown size={20}/></span>개발 사례 보기</a>
+      <CodeMark/>
     </section>
     <section className="collection" id="projects" aria-label="프로젝트" tabIndex={-1}>
       <div className="collection-title">
-        <h2 lang="en">Work<span className="period">.</span></h2>
+        <h2><span>개발</span> <span>사례</span><sup>{projects.length}<span className="sr">건</span></sup></h2>
         <Link className="all-work" to="/work" viewTransition>전체 프로젝트 <ArrowUpRight size={18}/></Link>
       </div>
       {projectGroups.map(group =>

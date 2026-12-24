@@ -15,13 +15,13 @@ export default function Projects() {
   const hydrated = useSyncExternalStore(subscribe, () => true, () => false);
   const [params] = useSearchParams();
   const reduced = useReducedMotion();
-  const list = hydrated && params.get("view") === "list";
+  const list = !hydrated || params.get("view") !== "grid";
   const selected = hydrated ? projectGroups.find(g => g.id === params.get("group")) : undefined;
   const visible = selected ? [selected] : projectGroups;
   function url(group?: string, rows = list) {
     const q = new URLSearchParams();
     if (group) q.set("group", group);
-    if (rows) q.set("view", "list");
+    if (!rows) q.set("view", "grid");
     return "/work" + (q.size ? "?" + q : "");
   }
 

@@ -68,7 +68,31 @@ const ok = (c, m) => { if (!c) fails.push(m); };
     await click(p,"모션 일시정지");
     ok(await p.locator("canvas").isVisible(), tag + " 입체 그래픽");
     await shot(p, tag + "-home");
+    await click(p, "격자 보기");
+    ok(await p.locator(".grid-art").getAttribute("aria-pressed") === "true", tag + " 정지 중 격자 전환");
+    await click(p, "격자 보기");
+    ok(await p.locator(".grid-art").getAttribute("aria-pressed") === "false", tag + " 표면 복원");
+    ok(await p.locator(".jump").evaluate(e=>e.offsetHeight <= 46), tag + " 첫 화면 링크 한 줄 표시");
+    if (tag === "d") {
+      await p.setViewportSize({width:320,height:568});
+      ok(await p.locator(".sculpture").evaluate(e=>{
+        const box=e.getBoundingClientRect();
+        return Math.abs(box.left + box.width/2 - innerWidth/2) < 2 && box.top >= document.querySelector(".stack").getBoundingClientRect().bottom - 2;
+      }), "모바일로 전환해도 그래픽이 기술 목록 아래에 정렬됨");
+      await p.setViewportSize({width:w,height:h});
+    }
     await click(p,"모션 재생");
+    if (await p.evaluate(()=>CSS.supports("animation-timeline:view()"))) {
+      const headingOffsets = () => p.locator(".title-line").evaluateAll(lines =>
+        lines.map(e=>new DOMMatrix(getComputedStyle(e).transform).m41));
+      const start = await headingOffsets();
+      await p.evaluate(()=>scrollTo(0,120));
+      await p.waitForFunction(()=>new DOMMatrix(getComputedStyle(document.querySelector(".title-line")).transform).m41 < -1);
+      const [upper,lower] = await headingOffsets();
+      ok(upper < start[0] && lower > start[1], tag+" 첫 화면 스크롤 방향에 맞춰 제목 분리");
+      await p.evaluate(()=>scrollTo(0,0));
+      await p.waitForFunction(()=>Math.abs(new DOMMatrix(getComputedStyle(document.querySelector(".title-line")).transform).m41)<1);
+    }
     await click(p, "검색");
     const search = p.getByRole("searchbox");
     await search.fill("유비엔");
@@ -84,6 +108,8 @@ const ok = (c, m) => { if (!c) fails.push(m); };
     await has(p, "원격제어 화면을 고친 과정", tag);
     await shot(p, tag + "-work");
     await p.getByRole("link",{name:"전체 프로젝트",exact:true}).click(); await p.waitForURL("**/work");
+    await p.locator(".directory").waitFor();
+    ok(await p.locator(".directory").getAttribute("data-layout") === "list", tag + " 기본 목록 보기");
     await click(p,"밝은 테마");
     await p.locator("html[data-theme=day]").waitFor();
     await click(p,"어두운 테마");
@@ -184,6 +210,8 @@ const ok = (c, m) => { if (!c) fails.push(m); };
     await p.mouse.move(640, 320);
     await p.mouse.wheel(0, 330);
     await p.waitForFunction(() => window.scrollY >= 320);
+    ok(await p.locator(".title-line,.code-travel,.code-turn,.sculpture img,.collection-title h2>span").evaluateAll(nodes =>
+      nodes.every(e=>getComputedStyle(e).transform==="none")), "동작 줄이기에서 스크롤 효과 생략");
     ok(await p.evaluate(() => scrollY < 350 && !location.search), "휠 입력을 프로젝트 단위로 가로채지 않음");
     await p.locator("#diary summary").click();
     await p.locator("#diary .feature-story a").click();
@@ -252,6 +280,73 @@ const ok = (c, m) => { if (!c) fails.push(m); };
     await click(p, /서울 삭제/);
     ok(await p.locator(".example").getByRole("button",{name:/서울 삭제/}).count() === 0,"해시태그 삭제");
   };
+  const arrival = async (p) => {
+    await p.addInitScript(() => {
+      window.addEventListener("animationend",event => {
+        if(event.animationName !== "arrival-stage") return;
+        const travel = document.querySelector(".code-travel");
+        const rotor = document.querySelector(".code-turn");
+        const turn = rotor.getAnimations().find(a=>a.animationName==="code-turn");
+        const angle = () => {
+          const m = new DOMMatrix(getComputedStyle(rotor).transform);
+          return Math.atan2(m.b,m.a);
+        };
+        const initialAngle = angle();
+        const before = travel.getBoundingClientRect();
+        requestAnimationFrame(() => {
+          const after = travel.getBoundingClientRect();
+          window.landingShift = Math.max(...["x","y","width","height"].map(key=>Math.abs(before[key]-after[key])));
+          setTimeout(() => {
+            window.continuousTurn = !!turn && rotor.getAnimations().includes(turn)
+              && initialAngle < 0 && angle() > initialAngle;
+          },220);
+        });
+      },true);
+    });
+    const visit = async (path) => {
+      await p.goto(B+path,{waitUntil:"domcontentloaded"});
+      return p.locator(".arrival").isVisible();
+    };
+    ok(await visit("/"),"첫 방문에서 오프닝 재생");
+    await p.locator(".arrival").waitFor({state:"hidden",timeout:5000});
+    await p.waitForFunction(()=>window.continuousTurn !== undefined,null,{timeout:2000});
+    ok(await p.evaluate(()=>window.landingShift < 1),"오프닝 전환 시 코드 심벌 위치와 크기 유지");
+    ok(await p.evaluate(()=>window.continuousTurn),"오프닝이 끝나도 같은 회전이 끊기지 않고 이어짐");
+    const reloadIntro = async (scenario) => {
+      await p.reload({waitUntil:"domcontentloaded"});
+      await p.waitForTimeout(650);
+      const sample = await p.evaluate(() => ({
+        y:scrollY,visible:document.querySelector(".arrival").getBoundingClientRect().height > 0,
+        time:Math.round(performance.now()),shift:window.landingShift
+      }));
+      ok(sample.visible && sample.y===0,
+        scenario+" 새로고침에서 맨 위로 이동하고 오프닝 재생 "+JSON.stringify(sample));
+    };
+    await reloadIntro("홈");
+    await p.keyboard.press("Escape");
+    ok(!await p.locator(".arrival").isVisible(),"키 입력으로 즉시 건너뛰기");
+    await p.evaluate(()=>scrollTo(0,950));
+    await p.waitForFunction(()=>scrollY>900);
+    await reloadIntro("홈 아래쪽");
+    await p.mouse.wheel(0,260);
+    await p.waitForFunction(()=>scrollY>200);
+    ok(!await p.locator(".arrival").isVisible(),"휠 입력으로 오프닝을 넘기고 본문 이동");
+    ok(await visit("/?intro=1"),"기존 다시 보기 링크");
+    await p.keyboard.press("Escape");
+    await p.evaluate(()=>scrollTo(0,950));
+    await reloadIntro("기존 다시 보기 링크");
+    await p.locator(".arrival").waitFor({state:"hidden",timeout:5000});
+    ok(await p.evaluate(()=>scrollY===0),"재생이 끝나면 첫 화면 유지");
+    ok(!await visit("/?intro=1#projects"),"앵커에서 오프닝 생략");
+    ok(!await visit("/?intro=1&project=diary"),"공유한 사례에서 오프닝 생략");
+    await p.emulateMedia({reducedMotion:"reduce"});
+    ok(!await visit("/?intro=1"),"동작 줄이기에서 오프닝 생략");
+  };
+  // Measure the transition before the other WebGL pages compete for the same renderer.
+  const entryPage = await b.newPage({viewport:{width:390,height:844},reducedMotion:"no-preference"});
+  try { await arrival(entryPage); }
+  catch (e) { fails.push("arrival 중단: "+e.message.slice(0,400)); }
+  finally { await entryPage.close(); }
   const jobs = { legacyHome, scrollHome, touchHome, examples, wide: () => walk(1366, 768, "d"), phone: () => walk(390, 844, "m"), html, desktopGallery: () => gallery(1366, 768), mobileGallery: () => gallery(390, 844), keyboard, wideHome };
   for (const w of [320, 390, 683, 768, 1024, 1366, 1920]) jobs[`layout${w}`] = () => layout(w);
   const list = Object.entries(jobs);

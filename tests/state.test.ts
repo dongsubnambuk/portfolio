@@ -7,7 +7,7 @@ it("홈의 모든 프로젝트와 해당 개발 사례가 연결된다", () => {
   expect(projects).toHaveLength(site.projects.length);
   expect(new Set(projects.map(p => p.slug))).toEqual(new Set(site.projects.map(p => p.slug)));
   for (const project of projects) {
-    expect(project.lines.every(line => line.trim().length > 0)).toBe(true);
+    expect(project.headline.trim().length > 0).toBe(true);
     expect(site.notes.some(n => n.project === project.slug && n.slug === project.note)).toBe(true);
   }
 });

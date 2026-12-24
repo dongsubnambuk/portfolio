@@ -65,8 +65,8 @@ export const findProject = (slug?: string) => site.projects.find((p) => p.slug =
 export const findNote = (slug?: string) => site.notes.find((n) => n.slug === slug);
 export const notesOf = (slug: string) => site.notes.filter((n) => n.project === slug);
 
-export function pageMeta(title: string, description: string) {
-  const full = `${title} · ${site.name}`;
+export function pageMeta(title?: string, description = site.intro) {
+  const full = title ? `${title} · ${site.name}` : site.title;
   return [
     { title: full },
     { name: "description", content: description },

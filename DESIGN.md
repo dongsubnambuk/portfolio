@@ -25,6 +25,6 @@
 
 ## 이미지와 공개 범위
 
-`public/art/code-mark.webp`는 `app/components/code-model.ts`가 그린 첫 프레임이다. `app/components/code-shape.ts`에서 외곽선이나 초기 각도를 바꾸면 이 이미지도 갱신한다. 이력 페이지의 `public/art/filament.webp`와 헤더, 파비콘에는 기존 매듭을 유지한다.
+`public/art/code-mark.webp`는 `app/components/code-model.ts`가 그린 첫 프레임이다. `app/components/code-shape.ts`에서 외곽선이나 초기 각도를 바꾸면 이 이미지도 갱신한다. 이력 페이지의 `public/art/filament.webp`와 헤더에는 기존 매듭을 유지한다. 파비콘은 작은 탭에서도 구분할 수 있도록 밝은 꺾쇠와 주황색 슬래시로 코드 심벌을 단순화한다.
 
 프로젝트 표지는 포트폴리오용으로 만든 이미지다. 현장 사진이나 실제 서비스 화면으로 사용하지 않는다. 공개 가능한 앱 캡처는 상세 화면에만 배치한다. 회사 작업은 공개 제품 정보와 요약 원고만 사용한다.

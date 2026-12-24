@@ -9,7 +9,7 @@ import { projectGroups } from "../data/menu";
 import { pageMeta, site } from "../data/site";
 import { CaseMark } from "../components/case-mark";
 
-export const meta = () => pageMeta(site.title, site.intro);
+export const meta = () => pageMeta();
 
 function FrontendTitle() {
   return <h1 tabIndex={-1} aria-label="프론트엔드 개발자 서동섭입니다. Front-end Developer">

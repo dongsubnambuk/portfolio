@@ -13,7 +13,7 @@ import "./routes/atlas.css";
 import "./routes/arrival.css";
 
 export const links = () => [
-  { rel: "icon", href: import.meta.env.BASE_URL + "favicon.svg", type: "image/svg+xml" },
+  { rel: "icon", href: import.meta.env.BASE_URL + "favicon.svg?v=2", type: "image/svg+xml" },
   { rel: "preload", href: import.meta.env.BASE_URL + "fonts/portfolio-subset.woff2", as: "font", type: "font/woff2", crossOrigin: "anonymous" as const },
 ];
 

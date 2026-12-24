@@ -13,8 +13,8 @@ import "./routes/atlas.css";
 import "./routes/arrival.css";
 
 export const links = () => [
-  { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
-  { rel: "preload", href: "/fonts/portfolio-subset.woff2", as: "font", type: "font/woff2", crossOrigin: "anonymous" as const },
+  { rel: "icon", href: import.meta.env.BASE_URL + "favicon.svg", type: "image/svg+xml" },
+  { rel: "preload", href: import.meta.env.BASE_URL + "fonts/portfolio-subset.woff2", as: "font", type: "font/woff2", crossOrigin: "anonymous" as const },
 ];
 
 export function Layout({ children }: { children: ReactNode }) {
@@ -108,7 +108,7 @@ export function ErrorBoundary() {
     <main id="main" className="plain">
       <h1>화면을 열지 못했습니다.</h1>
       <p>새로고침해도 같은 화면이 나오면 첫 화면에서 다시 들어와 주세요.</p>
-      <a className="more" href="/">첫 화면으로 이동</a>
+      <a className="more" href={import.meta.env.BASE_URL}>첫 화면으로 이동</a>
     </main>
   );
 }

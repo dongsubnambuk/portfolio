@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "dev": "react-router dev",
-    "build": "react-router build && node -e \"require('node:fs').copyFileSync('build/client/__spa-fallback.html', 'build/client/404.html')\"",
+    "build": "react-router build && node scripts/prepare-pages.mjs",
     "typecheck": "react-router typegen && tsc",
     "test": "vitest run",
     "preview": "node scripts/serve.mjs"

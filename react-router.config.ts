@@ -2,6 +2,7 @@ import type { Config } from "@react-router/dev/config";
 import { MENU, casesOf, legacyTryProjects } from "./app/data/menu";
 
 export default {
+  basename: (process.env.PAGES_BASE_PATH || "") + "/",
   ssr: false,
   prerender: [
     "/", "/work", "/ai", "/profile",

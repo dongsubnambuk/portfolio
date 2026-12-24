@@ -19,6 +19,12 @@ node tests/browser.cjs   # preview를 켠 상태에서 브라우저 검사 (Play
 - 원고의 글자가 바뀌면 `python scripts/subset-font.py`로 글꼴을 다시 만듭니다.
 - 배포할 폴더는 `build/client`입니다. 없는 주소에는 `404.html`을 돌려주도록 설정합니다.
 
+## GitHub Pages
+
+저장소의 Settings → Pages → Source에서 GitHub Actions를 선택합니다. `main`에 푸시하면 타입 검사와 테스트를 거쳐 `build/client`를 배포합니다. 워크플로는 GitHub Pages에서 기본 경로를 받아 프로젝트 주소(`/portfolio/`)와 개인 도메인(`/`)에 맞춰 빌드합니다. 도메인을 바꾼 뒤에는 Actions → Deploy portfolio to GitHub Pages → Run workflow에서 `main`을 다시 실행하세요.
+
+## 화면 구성
+
 첫 화면은 `/`, 전체 프로젝트는 `/work`, 개별 프로젝트는 `/work/:slug`, 이력은 `/profile`에서 봅니다. 프로젝트 분류와 순서는 `app/data/menu.ts`에서 정합니다. 역할, 기여 범위와 사례는 `app/data/site-data.json`에 있습니다.
 
 홈에 직접 들어오거나 새로고침하면 맨 위에서 오프닝이 재생됩니다. 휠, 터치, 클릭이나 키 입력으로 건너뛸 수 있습니다. 뒤로 가기, 앞으로 가기, 앵커와 사례 공유 주소에서는 생략하고 원래 위치를 유지합니다.

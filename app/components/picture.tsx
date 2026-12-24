@@ -7,12 +7,13 @@ const base = (file: string) => file.replace("/", "-").replace(/\.\w+$/, "");
 
 export function Picture({ shot, width: shown, eager, priority, alt = shot.alt, className }: { shot: Shot; width: string; eager?: boolean; priority?: boolean; alt?: string; className?: string }) {
   const name = base(shot.file);
+  const src = import.meta.env.BASE_URL + "media/" + name;
   const [width, height] = sizes[name as keyof typeof sizes];
   return (
     <img
       className={className}
-      src={`/media/${name}-960.webp`}
-      srcSet={`/media/${name}-480.webp 480w, /media/${name}-960.webp ${width}w`}
+      src={`${src}-960.webp`}
+      srcSet={`${src}-480.webp 480w, ${src}-960.webp ${width}w`}
       sizes={shown}
       width={width}
       height={height}

@@ -2,7 +2,7 @@
 export const arrivalBoot = `(() => {
   const query = new URLSearchParams(location.search);
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
-  if (location.pathname !== "/" || location.hash || query.has("project") || motion.matches) return;
+  if (location.pathname !== ${JSON.stringify(import.meta.env.BASE_URL)} || location.hash || query.has("project") || motion.matches) return;
   if (performance.getEntriesByType("navigation")[0]?.type === "back_forward") return;
   const root = document.documentElement;
   const events = new AbortController();

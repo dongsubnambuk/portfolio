@@ -61,7 +61,7 @@ export function CodeMark(){
     <div className="sculpture" aria-hidden data-live={!!scene} data-paused={paused}>
       <div className="code-travel">
         <div className="code-turn">
-          <img src="/art/code-mark.webp" alt="" fetchPriority="high"/>
+          <img src={import.meta.env.BASE_URL + "art/code-mark.webp"} alt="" fetchPriority="high"/>
           <canvas ref={canvas} style={{ visibility: scene ? "visible" : "hidden" }}/>
         </div>
       </div>

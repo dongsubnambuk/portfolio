@@ -23,9 +23,16 @@ function ProjectStory({ slug }: { slug: string }) {
         <p>{story.cause}</p>
       </section>
       <section>
-        <h3><span aria-hidden>03.</span> 해결 전략</h3>
+        <h3><span aria-hidden>03.</span> 해결 전략과 구현</h3>
         <p><strong>{story.strategy}</strong></p>
-        <p>{story.solution}</p>
+        <dl className="implementation">
+          {story.steps.map(([label, detail]) => (
+            <div key={label}>
+              <dt>{label}</dt>
+              <dd>{detail}</dd>
+            </div>
+          ))}
+        </dl>
         {story.comparison && <table>
           <caption className="sr">변경 전후 비교</caption>
           <thead><tr><th scope="col">구분</th><th scope="col">변경 전</th><th scope="col">변경 후</th></tr></thead>

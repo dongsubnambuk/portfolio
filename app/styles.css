@@ -187,7 +187,15 @@ dialog::backdrop{background:#101214e6}
 .project-story h3{font-size:1.14em;color:var(--ink);line-height:1.45;margin-bottom:6px;letter-spacing:-.02em}
 .project-story h3 span{color:var(--point);font:700 .92em "Manrope Variable",sans-serif;margin-right:3px}
 .project-story strong{color:var(--ink);font-weight:680}
-.project-story p+p{margin-top:6px}
+.implementation{margin-top:15px}
+.implementation div{display:grid;grid-template-columns:7.2em minmax(0,1fr);gap:0 1em;align-items:baseline}
+.implementation div+div{margin-top:13px}
+.implementation dt{font-size:.94em;color:var(--ink);font-weight:670}
+.implementation dd{overflow-wrap:anywhere}
+@media(max-width:680px){
+  .implementation div{display:block}
+  .implementation dt{margin-bottom:2px}
+}
 .project-story ul{list-style:disc;padding-left:1.25em}
 .project-story li+li{margin-top:3px}
 .project-story li::marker{color:var(--point)}

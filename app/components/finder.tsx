@@ -8,7 +8,7 @@ const entries = projects.map(p => ({
   href: "/work/" + p.slug,
   title: p.name,
   description: p.description,
-  keywords: [p.groupTitle, p.context, ...p.tools, p.scope, p.headline, p.topic, p.problem, p.cause, p.strategy, p.solution, ...p.results, p.service, ...notesOf(p.slug).map(note => note.topic)].join(" "),
+  keywords: [p.groupTitle, p.context, ...p.tools, p.scope, p.headline, p.topic, p.problem, p.cause, p.strategy, ...p.steps.flat(), ...p.results, p.service, ...notesOf(p.slug).map(note => note.topic)].join(" "),
 }));
 const normalize = (s: string) => s.toLowerCase().replace(/\s/g, "");
 

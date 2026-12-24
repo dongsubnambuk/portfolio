@@ -9,8 +9,13 @@ it("홈의 모든 프로젝트와 해당 개발 사례가 연결된다", () => {
   for (const project of projects) {
     expect(project.headline.trim().length > 0).toBe(true);
     expect(site.notes.some(n => n.project === project.slug && n.slug === project.note)).toBe(true);
-    for (const part of [project.topic, project.problem, project.cause, project.strategy, project.solution]) {
+    for (const part of [project.topic, project.problem, project.cause, project.strategy]) {
       expect(part.trim()).not.toBe("");
+    }
+    expect(project.steps.length).toBeGreaterThan(0);
+    expect(new Set(project.steps.map(([label]) => label)).size).toBe(project.steps.length);
+    for (const [label, detail] of project.steps) {
+      expect(label.trim() && detail.trim()).toBeTruthy();
     }
     expect(project.results.length).toBeGreaterThan(0);
     for (const row of project.comparison ?? []) {

@@ -22,11 +22,11 @@ export function Layout({ children }: { children: ReactNode }) {
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <meta name="theme-color" content="#070e19" suppressHydrationWarning />
+        <meta name="theme-color" content="#f5f6f8" suppressHydrationWarning />
         <script dangerouslySetInnerHTML={{ __html: `try {
-          if (localStorage.getItem("theme") !== "day") {
+          if (localStorage.getItem("theme") === "night") {
             document.documentElement.dataset.theme = "night";
-            document.querySelector('meta[name="theme-color"]').content = "#070e19";
+            document.querySelector('meta[name="theme-color"]').content = "#151921";
           }
         } catch {}` }} />
         <Meta />
@@ -45,11 +45,11 @@ export default function App() {
   const { pathname } = useLocation();
   const first = useRef(true);
   const dialog = useRef<HTMLDialogElement>(null);
-  const [dark, setDark] = useState(true);
+  const [dark, setDark] = useState(false);
   useEffect(() => { setDark(document.documentElement.dataset.theme === "night"); }, []);
   const search = () => dialog.current?.showModal();
   useEffect(() => {
-    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", pathname === "/" || dark ? "#070e19" : "#fafaf9");
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", pathname === "/" ? "#ff542e" : dark ? "#151921" : "#f5f6f8");
   }, [dark,pathname]);
   const toggleTheme = () => {
     const theme = dark ? "day" : "night";
@@ -61,7 +61,7 @@ export default function App() {
   // 화면을 옮기면 새 제목으로 포커스를 보내 현재 위치를 알린다.
   useEffect(() => {
     if (first.current) { first.current = false; return; }
-    if (!location.hash) document.querySelector<HTMLElement>("h1")?.focus({ preventScroll: true });
+    if (!location.hash) document.querySelector<HTMLElement>("h1:not([inert] h1)")?.focus({ preventScroll: true });
   }, [pathname]);
 
   const out = <><a href={site.github} target="_blank" rel="noreferrer">GitHub<span className="sr"> 새 창</span></a><a href={site.blog} target="_blank" rel="noreferrer">블로그<span className="sr"> 새 창</span></a></>;
@@ -70,7 +70,7 @@ export default function App() {
       <a className="skip" href="#main">본문으로 건너뛰기</a>
       <header className="top" data-home={pathname === "/"}>
         <Link className="brand" aria-label="서동섭 홈" to="/" viewTransition>
-          <img src="/favicon.svg" width="38" height="38" alt="" /><span>서동섭</span><span className="role">웹·앱 개발자</span>
+          <span>서동섭</span><span className="role">웹·앱 개발자</span>
         </Link>
         <nav aria-label="메뉴">
           <NavLink to="/work" viewTransition>프로젝트</NavLink>

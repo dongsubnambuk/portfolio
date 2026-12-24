@@ -63,13 +63,9 @@ const ok = (c, m) => { if (!c) fails.push(m); };
     ok(await p.locator(".hero-copy").textContent() === intro, `${tag} 개발 방식 소개`);
     ok(await p.locator(".hero-copy").evaluate((e) => e.getBoundingClientRect().bottom <= innerHeight), `${tag} 첫 화면에서 소개 전체 확인`);
     ok(await p.locator(".dial a").count() === 8, tag + " 홈 프로젝트");
-    await p.locator(".letter-stage[data-active=true] canvas").waitFor();
-    await p.waitForTimeout(2450);
-    ok(await p.locator(".pin:visible").count() === 3, tag + " 대표 프로젝트 위치");
+    ok(await p.locator(".portal img").evaluate(i => i.naturalWidth > 0), tag + " 첫 사례 사진");
+    await p.waitForTimeout(850);
     await shot(p, tag + "-home");
-    await click(p, "3D 글자 끄기");
-    await p.locator(".letter-stage[data-active=false]").waitFor();
-    ok(await p.locator(".letter-stage canvas").count() === 0, tag + " 3D 해제");
     await click(p, "검색");
     const search = p.getByRole("searchbox");
     await search.fill("유비엔");
@@ -83,9 +79,9 @@ const ok = (c, m) => { if (!c) fails.push(m); };
     await p.getByRole("heading",{level:1,name:"우리동네영양사"}).waitFor();
     await p.getByRole("link",{name:"소개로 돌아가기"}).click();
     await p.getByRole("link",{name:"전체 프로젝트",exact:true}).click(); await p.waitForURL("**/work");
-    await click(p,"밝은 테마");
-    await p.locator("html[data-theme=day]").waitFor();
     await click(p,"어두운 테마");
+    await p.locator("html[data-theme=night]").waitFor();
+    await click(p,"밝은 테마");
     const filters = p.getByRole("navigation", { name: "프로젝트 구분" });
     for (const [label,count] of [["회사",2],["개인",1],["팀",5],["전체",8]]) {
       await filters.getByRole("link",{ name: new RegExp(label) }).click();
@@ -141,9 +137,9 @@ const ok = (c, m) => { if (!c) fails.push(m); };
       await p.evaluate(async () => { for (const i of document.images) { i.loading = "eager"; await i.decode().catch(() => {}); } });
       await p.waitForTimeout(150); const r = await p.evaluate(() => {
         const W = document.documentElement.clientWidth;
-        const seen = (e) => e.getClientRects().length && !e.closest(".sr,.skip,dialog,.thumb");
+        const seen = (e) => e.getClientRects().length && !e.closest(".sr,.skip,dialog,.thumb,[inert]");
         const name = (e) => `${e.tagName}.${e.className?.baseVal ?? e.className} ${e.textContent.slice(0, 16)}`;
-        const over = [...document.querySelectorAll("body *")].filter((e) => seen(e) && !e.closest("svg,.rail .track,.dial a") && e.getBoundingClientRect().right > W + 1).map(name);
+        const over = [...document.querySelectorAll("body *")].filter((e) => seen(e) && !e.closest("svg,.rail .track") && e.getBoundingClientRect().right > W + 1).map(name);
         const small = [...document.querySelectorAll("a,button,select")].filter((e) => seen(e) && e.getBoundingClientRect().height < 43.5 && !e.closest("h1")).map(name);
         const lum = (c) => { const v = c.match(/[\d.]+/g).slice(0, 3).map((x) => (x /= 255) <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
         const low = [...document.querySelectorAll("body *")].filter((e) => seen(e) && !e.closest("svg") && [...e.childNodes].some((n) => n.nodeType === 3 && n.data.trim())).filter((e) => {
@@ -216,30 +212,27 @@ const ok = (c, m) => { if (!c) fails.push(m); };
     await p.close();
   };
 
-  const nameStories = async () => {
+  const posterStories = async () => {
     const p = await open(1366, 768, "/");
-    await p.locator(".letter-stage[data-active=true]").waitFor();
-    await p.waitForTimeout(1300);
-    const glyph = p.locator(".type-link").first();
-    const xy = await glyph.evaluate(el => {
-      const point = new DOMPoint(40, 30).matrixTransform(el.getScreenCTM());
-      return [point.x, point.y];
-    });
-    await p.mouse.click(...xy);
+    await p.getByRole("link", { name:"첫 사례 보기" }).click();
     await p.waitForURL("**/?project=farmtalk");
-    await has(p, "버튼을 누른 순간", "이름에서 사례 열기");
+    await p.waitForTimeout(1150);
+    await has(p, "버튼을 누른 순간", "사진에서 사례 열기");
+    const photo = p.locator(".photo");
+    ok(await photo.evaluate(e => e.clientWidth === innerWidth && e.clientHeight === innerHeight), "사진이 화면을 채움");
+    await shot(p, "first-poster");
     await p.locator(".story-links .explore").click();
     await p.waitForURL("**/work/farmtalk/motor");
     await p.goBack();
     await p.locator(".dial a").nth(5).click();
     await has(p, "어느 날의 잠일까", "하음의 개발 판단");
     await p.setViewportSize({width:390,height:844});
-    await p.waitForTimeout(700);
-    const visible = await p.locator('.dial a[aria-current]').evaluate(el => {
-      const r = el.getBoundingClientRect(), nav = el.parentElement.getBoundingClientRect();
-      return r.left >= nav.left - 1 && r.right <= nav.right + 1;
-    });
-    ok(visible, "창 크기를 바꿔도 선택한 프로젝트가 보임");
+    await p.waitForTimeout(1150);
+    ok(await photo.evaluate(e => e.clientWidth === innerWidth && e.clientHeight === innerHeight), "크기 변경 후에도 사진이 화면을 채움");
+    await shot(p, "mobile-poster");
+    await p.getByRole("link",{name:"소개로 돌아가기"}).click();
+    await p.waitForTimeout(850);
+    ok(await p.locator(".portal").isVisible() && !await photo.count(), "소개 전환 완료");
     await p.close();
   };
 
@@ -262,7 +255,7 @@ const ok = (c, m) => { if (!c) fails.push(m); };
     ok(p.url().endsWith("?project=diary"), "세로 탐색 후 가로로 넘기기");
     ok(await p.locator(".dial").evaluate(nav => {
       const box = nav.getBoundingClientRect();
-      return [...nav.querySelectorAll('[data-group="company"]')].every(link => {
+      return [...nav.querySelectorAll('[data-group="company"] a')].every(link => {
         const r = link.getBoundingClientRect();
         return r.left >= box.left - 1 && r.right <= box.right + 1;
       });
@@ -275,9 +268,10 @@ const ok = (c, m) => { if (!c) fails.push(m); };
   const wideHome = async () => {
     const p = await open(2560, 1266, "/", { reducedMotion: "reduce" });
     const frame = await p.locator(".home").boundingBox();
-    const hero = await p.locator(".identity").boundingBox();
-    const feature = await p.locator(".showcase").boundingBox();
+    const hero = await p.locator(".headline").boundingBox();
+    const feature = await p.locator(".index-bar").boundingBox();
     ok(frame.width >= 2560 * 0.85 && hero.width >= 2560 * 0.84 && feature.y + feature.height <= 1266 && feature.y > 900, "대형 화면에서 홈 폭과 대표 작업 위치");
+    ok(await p.locator(".hero-copy .line").evaluateAll(lines => lines.every(e => e.scrollWidth <= e.clientWidth + 1)), "소개 문장 가로 잘림 없음");
     await shot(p, "wide-home");
   };
 
@@ -308,22 +302,7 @@ const ok = (c, m) => { if (!c) fails.push(m); };
     await click(p, /서울 삭제/);
     ok(await p.locator(".example").getByRole("button",{name:/서울 삭제/}).count() === 0,"해시태그 삭제");
   };
-  const noWebGL = async () => {
-    const p = await b.newPage({viewport:{width:390,height:844}});
-    await p.addInitScript(() => {
-      const native = HTMLCanvasElement.prototype.getContext;
-      HTMLCanvasElement.prototype.getContext = function(type,...args) {
-        return type === "webgl2" ? null : native.call(this, type, ...args);
-      };
-    });
-    await p.goto(B + "/?project=haeum", {waitUntil:"networkidle"});
-    await p.locator(".mode:disabled").waitFor();
-    await p.getByRole("heading",{level:1,name:"하음"}).waitFor();
-    await p.getByRole("link",{name:"프로젝트 자세히 보기"}).click();
-    await p.waitForURL("**/work/haeum");
-    await p.close();
-  };
-  const jobs = { nameStories, scrollHome, touchHome, noWebGL, examples, wide: () => walk(1366, 768, "d"), phone: () => walk(390, 844, "m"), html, desktopGallery: () => gallery(1366, 768), mobileGallery: () => gallery(390, 844), keyboard, wideHome };
+  const jobs = { posterStories, scrollHome, touchHome, examples, wide: () => walk(1366, 768, "d"), phone: () => walk(390, 844, "m"), html, desktopGallery: () => gallery(1366, 768), mobileGallery: () => gallery(390, 844), keyboard, wideHome };
   for (const w of [320, 390, 683, 768, 1024, 1366, 1920]) jobs[`layout${w}`] = () => layout(w);
   const list = Object.entries(jobs);
   await Promise.all(Array.from({ length: 7 }, async () => { for (let j; (j = list.shift()); ) try { await j[1](); } catch (e) { fails.push(`${j[0]} 중단: ${e.message.slice(0, 400)}`); } }));

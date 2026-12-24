@@ -1,19 +1,18 @@
 import { expect, it } from "vitest";
 import { projects } from "../app/data/atlas";
-import { letters } from "../app/data/letters";
 import { MENU, projectGroups } from "../app/data/menu";
 import { site } from "../app/data/site";
 
-it("이름의 자모마다 다른 프로젝트와 해당 프로젝트의 개발 사례가 연결된다", () => {
-  expect(projects.map(p => p.letter).join("")).toBe("ㅅㅓㄷㅗㅇㅅㅓㅂ");
-  expect(letters).toHaveLength(projects.length);
+it("홈의 모든 프로젝트와 해당 개발 사례가 연결된다", () => {
+  expect(projects).toHaveLength(site.projects.length);
   expect(new Set(projects.map(p => p.slug))).toEqual(new Set(site.projects.map(p => p.slug)));
   for (const project of projects) {
+    expect(project.lines.every(line => line.trim().length > 0)).toBe(true);
     expect(site.notes.some(n => n.project === project.slug && n.slug === project.note)).toBe(true);
   }
 });
 
-it("홈의 첫 글자에 회사 프로젝트를 모으고 목록과 같은 순서로 탐색한다", () => {
+it("홈의 첫 묶음에 회사 프로젝트를 모으고 목록과 같은 순서로 탐색한다", () => {
   expect(projects.slice(0, 2).map(p => p.slug)).toEqual(["farmtalk", "diary"]);
   expect(projects.map(p => p.slug)).toEqual(MENU.map(p => p.slug));
 });
